@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>上の方も見えてるよ</title>
 <style>
   :root {
@@ -43,12 +43,14 @@
     justify-content: center;
     align-items: center;
     min-height: 100vh;
+    min-height: 100dvh;
     overflow: hidden;
   }
   #app {
     width: 100%;
     max-width: 440px;
     height: 100vh;
+    height: 100dvh;
     max-height: 860px;
     position: relative;
     display: flex;
@@ -586,7 +588,7 @@
 
   /* Bottom Action Bar */
   .controls-bottom {
-    display: flex; flex-direction: column; gap: 7px; padding: 7px 14px 13px;
+    display: flex; flex-direction: column; gap: 7px; padding: 7px 14px calc(13px + env(safe-area-inset-bottom, 0px));
     background: var(--panel); border-top: 1px solid var(--border); z-index: 8; flex-shrink: 0;
   }
   #handActionBar { display: flex; gap: 8px; align-items: center; justify-content: center; height: 34px; }
@@ -665,7 +667,13 @@
   }
 
   /* Result Screen - 3-Band Nuki-Cut Layout */
-  #resultScreen { justify-content: center; align-items: center; padding: 12px 14px; overflow: hidden; }
+  #resultScreen {
+    justify-content: safe center;
+    align-items: center;
+    padding: 12px 14px calc(18px + env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
   #resultSpotlightLayer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; display: none; }
   .spot-beam { position: absolute; top: -40%; width: 140px; height: 160%; filter: blur(22px); opacity: 0.32; transform-origin: top center; }
   .spot-left { left: -10%; background: linear-gradient(180deg, #ffd43b, transparent 78%); animation: sweepLeft 3.8s ease-in-out infinite alternate; }
@@ -2043,9 +2051,8 @@
   }
 
   function wrappedRel(worldT, progress, span) {
-    let diff = worldT - progress;
-    if (diff > 0.52) diff -= 1.04;
-    if (diff < -0.52) diff += 1.04;
+    const mod = 1.04;
+    const diff = (((worldT - progress) % mod) + mod + 0.52) % mod - 0.52;
     return diff / span;
   }
 
@@ -2331,7 +2338,7 @@
     const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
     lastTime = now;
     state.timeLeft -= dt;
-    state.progress = Math.min(1, 1 - state.timeLeft / state.duration);
+    state.progress = (state.progress || 0) + dt / state.duration;
     if (state.timeLeft <= 0) {
       const st = state.stats;
       const canEncore = !state.encoreUsed
@@ -2381,7 +2388,7 @@
     const targetSpeedBoost = (state.sabiActive ? 1.38 : 1.0) * (state.festivalActive > 0 ? 1.32 : 1.0) * (state.combo >= 10 ? 1.15 : 1.0);
     state.curSpeedBoost = (state.curSpeedBoost || 1.0) + (targetSpeedBoost - (state.curSpeedBoost || 1.0)) * Math.min(1, dt * 2.5);
     state.scrollOffset = (state.scrollOffset || 0) + dt * 0.045 * state.curSpeedBoost;
-    const bgProgress = Math.min(1, state.progress * 0.65 + (state.scrollOffset % 1) * 0.35);
+    const bgProgress = (state.progress * 0.65 + (state.scrollOffset % 1) * 0.35);
     renderCrowdBackground(w, h, state.side, bgProgress);
     updateFanPositions();
 
