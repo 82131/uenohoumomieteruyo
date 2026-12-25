@@ -386,8 +386,9 @@
   .pair-container {
     position: absolute; transform: translate(-50%, -100%);
     display: flex; align-items: flex-end; gap: 2px; z-index: 6;
+    pointer-events: none;
   }
-  .pair-container .fan-node { position: relative; transform: none !important; left: auto !important; top: auto !important; }
+  .pair-container .fan-node { position: relative; transform: none !important; left: auto !important; top: auto !important; pointer-events: auto; }
   .pair-container .fan-node:active { transform: scale(0.9) !important; }
 
   .fan-wrap { position: relative; display: flex; flex-direction: column; align-items: center; }
@@ -2147,19 +2148,11 @@
 
     if (fan.done) return;
 
-    const activeCallFan = state.activeCallFan;
-    if (activeCallFan && !activeCallFan.done && activeCallFan.side === state.side && activeCallFan.visible && fan !== activeCallFan) {
-      state.score -= 250; state.combo = 0; updateAmbientSparkles(0, state.sabiActive);
-      state.activeCallFan = null; callAlert.style.display = 'none';
-      badgeArena.style.display = 'none'; badgeStand.style.display = 'none';
-      floatText('そこ違うんだけど…！', cx, cy, '#ff5c77');
-      spawnDanmaku('呼んだの私なんだけど〜！');
-      return;
-    }
+    // 名前呼びは強制力なし（好きなファンをタップ可能）
 
     if (fan.type === 'normal') {
-      if (state.buddyActive > 0 && !fan.u.buddyOk) { state.score -= 200; state.combo = 0; updateAmbientSparkles(0, state.sabiActive); return; }
-      if (state.singing > 0 && !fan.u.singOk) { state.score -= 150; state.combo = 0; updateAmbientSparkles(0, state.sabiActive); floatText('歌唱ミス！', cx, cy, '#ff5c77'); return; }
+      if (state.buddyActive > 0 && !fan.u.buddyOk) { state.score -= 200; state.combo = 0; updateAmbientSparkles(0, state.sabiActive); floatText('肩組み中NG！', cx, cy, '#ff5c77'); return; }
+      if (state.singing > 0 && !fan.u.singOk) { state.score -= 150; state.combo = 0; updateAmbientSparkles(0, state.sabiActive); floatText('歌唱中NG！', cx, cy, '#ff5c77'); return; }
     }
 
     if (fan.isWrong) {
