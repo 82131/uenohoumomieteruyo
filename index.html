@@ -76,11 +76,22 @@
     justify-content: center;
     align-items: center;
     text-align: center;
-    gap: 18px;
-    padding: 32px 20px 26px;
-    background: var(--title-bg);
-    color: #1c1c28;
+    gap: 10px;
+    padding: 16px 18px 18px;
+    background: radial-gradient(circle at 50% 28%, #221c3b 0%, #090912 76%);
+    color: #f7f7fb;
     overflow: hidden;
+  }
+  #titleIdolCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    filter: blur(3.4px) brightness(0.58) saturate(1.06);
+    transform: scale(1.04);
+    pointer-events: none;
+    z-index: 1;
   }
   #titleFallLayer {
     position: absolute;
@@ -111,14 +122,22 @@
     100% { transform: translateY(900px) translateX(0) rotate(360deg); opacity: 0.15; }
   }
   h1.game-title {
-    font-size: 33px;
-    line-height: 1.28;
-    margin: 0 0 16px;
-    color: var(--mc);
+    font-size: 28px;
+    line-height: 1.2;
+    margin: 0 0 8px;
+    color: #ffffff;
     font-weight: 900;
     letter-spacing: 0.04em;
-    -webkit-text-stroke: 4px #ffffff;
-    paint-order: stroke fill;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.72);
+    -webkit-text-stroke: 0;
+    transition: color 0.18s ease, text-shadow 0.22s ease;
+  }
+  #titleScreen.blonde-mode h1.game-title {
+    color: var(--mc);
+    text-shadow:
+      0 0 14px color-mix(in srgb, var(--mc) 85%, #ffffff 15%),
+      0 0 30px color-mix(in srgb, var(--mc) 68%, transparent),
+      0 2px 10px rgba(0, 0, 0, 0.78);
   }
   .color-grid {
     display: grid;
@@ -128,40 +147,41 @@
     margin: 6px 0 4px;
   }
   .color-btn {
-    border: 2px solid rgba(28, 28, 40, 0.22);
-    border-radius: 14px;
-    padding: 10px 4px;
-    font-size: 13px;
+    border: 1.5px solid rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    padding: 7px 4px;
+    font-size: 12px;
     font-weight: 800;
-    color: #1c1c28;
+    color: #f7f7fb;
     cursor: pointer;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 5px;
-    background: rgba(255, 255, 255, 0.84);
+    gap: 3px;
+    background: rgba(24, 24, 38, 0.86);
     transition: transform 0.1s, border-color 0.1s;
   }
   .color-btn.selected {
-    border-color: #1c1c28;
-    background: #ffffff;
+    border-color: var(--mc);
+    background: rgba(42, 42, 66, 0.96);
+    box-shadow: 0 0 14px color-mix(in srgb, var(--mc) 45%, transparent);
     transform: scale(1.03);
   }
   .color-dot {
-    width: 24px;
-    height: 24px;
+    width: 18px;
+    height: 18px;
     border-radius: 50%;
-    border: 2px solid #1c1c28;
+    border: 2px solid rgba(255, 255, 255, 0.85);
   }
   .rules-mini {
-    background: rgba(255, 255, 255, 0.86);
-    border: 1.5px solid rgba(28, 28, 40, 0.2);
-    border-radius: 14px;
-    padding: 12px 14px;
-    font-size: 11.5px;
+    background: rgba(18, 18, 30, 0.86);
+    border: 1.5px solid rgba(255, 255, 255, 0.16);
+    border-radius: 12px;
+    padding: 9px 12px;
+    font-size: 11px;
     text-align: left;
-    line-height: 1.75;
-    color: #1c1c28;
+    line-height: 1.55;
+    color: #e9ecef;
     width: 100%;
   }
   .rules-mini div {
@@ -249,16 +269,6 @@
   .fever-wrap.active #feverFill {
     background: linear-gradient(90deg, #ff5c77, #ffd43b, #69db7c, #4dabf7, #b197fc);
   }
-  #sidePillTop {
-    padding: 3px 10px;
-    border-radius: 999px;
-    font-size: 11px;
-    font-weight: 900;
-    background: var(--panel-2);
-    border: 1.5px solid var(--mc);
-    color: #fff;
-    white-space: nowrap;
-  }
 
   /* Main Dome Viewport */
   #domeViewport {
@@ -287,6 +297,15 @@
   #domeViewport.mode-sabi #modeFrameOverlay {
     border: 7px solid #ffd43b;
     box-shadow: inset 0 0 16px rgba(255, 212, 59, 0.65);
+  }
+  #domeViewport.mode-nuki #modeFrameOverlay {
+    border: 6px solid #ffffff;
+    box-shadow: inset 0 0 28px rgba(255, 255, 255, 0.52);
+    animation: nukiPulse 0.45s ease-in-out infinite alternate;
+  }
+  @keyframes nukiPulse {
+    from { box-shadow: inset 0 0 18px rgba(255, 255, 255, 0.35); }
+    to { box-shadow: inset 0 0 36px rgba(255, 212, 59, 0.72); }
   }
   #domeViewport.mode-festival #modeFrameOverlay,
   .mode-festival #feverBanner {
@@ -357,7 +376,6 @@
     100% { opacity: 0.98; transform: scale(1.25) translateY(-8px); }
   }
 
-  /* Fan Nodes & Emoji-Free Props */
   .fan-node {
     position: absolute; transform: translate(-50%, -100%);
     display: flex; flex-direction: column; align-items: center;
@@ -379,7 +397,6 @@
   .fan-wrap { position: relative; display: flex; flex-direction: column; align-items: center; }
   .fan-wrap .fan-svg { position: relative; z-index: 4; }
 
-  /* 特殊ファン（双眼鏡・2連・名前呼び・ボーナス）は従来の吹き出し表示を維持 */
   .fan-node.special-bubble .uchiwa-sign,
   .fan-node.call-mine .uchiwa-sign,
   .fan-node.pair-glow .uchiwa-sign,
@@ -397,7 +414,6 @@
     box-shadow: 0 2px 6px rgba(0,0,0,0.45);
   }
 
-  /* 通常のファンサうちわ：顎下〜胸元前面に配置、ペンライトはうちわの真横 */
   .fan-props-row {
     position: absolute;
     left: 50%;
@@ -548,11 +564,6 @@
     box-shadow: 0 4px 14px rgba(255, 212, 59, 0.45);
     cursor: pointer; white-space: nowrap;
   }
-  #buddyPrompt .bp-text { font-size: 12px; font-weight: 900; line-height: 1.35; }
-  #buddyPrompt .bp-btns { display: flex; gap: 8px; width: 100%; }
-  .bp-btn { flex: 1; border: 2px solid #fff; border-radius: 10px; padding: 8px; font-size: 13px; font-weight: 900; cursor: pointer; }
-  .bp-yes { background: #d6336c; color: #fff; }
-  .bp-no { background: var(--panel-2); color: #fff; border-color: var(--border); }
 
   #ringOverlay {
     position: absolute; inset: 0; background: #0e0e18;
@@ -584,7 +595,6 @@
     font-size: 15px; font-weight: 900; text-align: center;
     background: rgba(14, 14, 24, 0.88); border: 1.5px solid rgba(255,255,255,0.28);
     display: none; white-space: nowrap; padding: 0 14px;
-    -webkit-text-stroke: 0;
     text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
   }
   #singBarPill { color: #9775fa; }
@@ -654,8 +664,8 @@
     border-radius: 999px; border: 1.5px solid #fff; display: none; animation: pulse 0.35s infinite alternate;
   }
 
-  /* Result Screen */
-  #resultScreen { justify-content: center; align-items: center; padding: 18px; overflow: hidden; }
+  /* Result Screen - 3-Band Nuki-Cut Layout */
+  #resultScreen { justify-content: center; align-items: center; padding: 12px 14px; overflow: hidden; }
   #resultSpotlightLayer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; display: none; }
   .spot-beam { position: absolute; top: -40%; width: 140px; height: 160%; filter: blur(22px); opacity: 0.32; transform-origin: top center; }
   .spot-left { left: -10%; background: linear-gradient(180deg, #ffd43b, transparent 78%); animation: sweepLeft 3.8s ease-in-out infinite alternate; }
@@ -667,50 +677,134 @@
   .repo-card {
     position: relative; z-index: 2; width: 100%;
     background: var(--panel); border: 2px solid var(--mc);
-    border-radius: 18px; padding: 16px;
-    display: flex; flex-direction: column; gap: 10px;
+    border-radius: 18px; padding: 12px 13px;
+    display: flex; flex-direction: column; gap: 8px;
   }
-  #resultBtnWrap { position: relative; z-index: 2; width: 100%; margin-top: 8px; }
-  .repo-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed var(--border); padding-bottom: 8px; }
-  .repo-tag { font-size: 11px; font-weight: 900; color: var(--mc); letter-spacing: 0.04em; }
+  #resultBtnWrap { position: relative; z-index: 2; width: 100%; margin-top: 7px; }
+
+  /* Band 1: Top (Title + Score + Rank) */
+  .repo-top-band {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .repo-top-left {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .repo-header-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .repo-tag { font-size: 10px; font-weight: 900; color: var(--mc); letter-spacing: 0.03em; white-space: nowrap; }
   .repo-rank {
-    font-size: 38px; font-weight: 900; color: var(--gold); line-height: 1;
+    font-size: 34px; font-weight: 900; color: var(--gold); line-height: 1;
+    flex-shrink: 0; padding: 2px 6px;
     opacity: 0; transform: scale(0.4); transition: opacity 0.25s, transform 0.35s cubic-bezier(0.22, 1.4, 0.36, 1);
   }
   .repo-rank.pop { opacity: 1; transform: scale(1); }
   .repo-title {
-    font-size: 16px; font-weight: 900; color: #fff; background: var(--panel-2);
-    border-radius: 10px; padding: 8px 10px;
-    text-align: center; opacity: 0; transform: translateY(8px); transition: opacity 0.3s, transform 0.35s;
+    font-size: 14.5px; font-weight: 900; color: #fff; background: var(--panel-2);
+    border-radius: 10px; padding: 6px 9px;
+    text-align: center; opacity: 0; transform: translateY(6px); transition: opacity 0.3s, transform 0.35s;
   }
   .repo-title.pop { opacity: 1; transform: translateY(0); }
-  .repo-quote {
-    font-size: 13.5px; line-height: 1.55; color: #e9ecef; background: #12121b;
-    border-left: 3px solid var(--mc); padding: 8px 10px; border-radius: 6px;
-    word-break: keep-all; overflow-wrap: anywhere;
+
+  .repo-score-strip {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 12px;
+    background: #12121b;
+    border-radius: 8px;
+    padding: 5px 9px;
+    border: 1px solid rgba(255,255,255,0.08);
   }
-  .repo-quote .q-num { color: var(--gold); font-weight: 900; font-size: 14.5px; }
-  .stats-grid { width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; font-size: 12.5px; text-align: left; }
-  .stats-grid .val { text-align: right; font-weight: 800; color: var(--gold); }
-  .stats-sub-row {
-    display: flex; justify-content: space-between; gap: 8px; grid-column: 1 / -1;
-    background: var(--panel-2); border: 1px solid var(--border);
-    border-radius: 8px; padding: 5px 10px; font-size: 11.5px;
-  }
-  .stats-sub-row span b { color: var(--gold); margin-left: 3px; }
-  .prev-diff { font-size: 10px; font-weight: 700; color: var(--muted); margin-left: 6px; }
+  .repo-score-strip .val { font-weight: 900; color: var(--gold); font-variant-numeric: tabular-nums; }
+  .prev-diff { font-size: 10px; font-weight: 700; color: var(--muted); margin-left: 4px; }
   .prev-diff.up { color: #38d9a9; }
   .prev-diff.down { color: #ff8787; }
 
-  .result-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 2px; }
+  .stats-sub-row {
+    display: flex; justify-content: space-between; gap: 8px;
+    background: var(--panel-2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 4px 9px; font-size: 11px;
+  }
+  .stats-sub-row span b { color: var(--gold); margin-left: 3px; }
+
+  /* Band 2: Middle (Nuki-Cut Frame) */
+  .nuki-frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 2px solid rgba(255,255,255,0.22);
+    background: #090a14;
+  }
+  #nukiCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .nuki-badge {
+    position: absolute;
+    top: 7px;
+    left: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: rgba(10, 11, 20, 0.82);
+    border: 1px solid rgba(255,255,255,0.28);
+    font-size: 9.5px;
+    font-weight: 900;
+    color: #fff;
+    letter-spacing: 0.06em;
+    pointer-events: none;
+  }
+  .nuki-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #ff5c77;
+    box-shadow: 0 0 8px #ff5c77;
+  }
+  .nuki-flash {
+    position: absolute;
+    inset: 0;
+    background: #ffffff;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.55s ease-out;
+  }
+  .nuki-flash.active { opacity: 0.22; }
+
+  .repo-quote {
+    font-size: 12.5px; line-height: 1.48; color: #e9ecef; background: #12121b;
+    border-left: 3px solid var(--mc); padding: 6px 9px; border-radius: 6px;
+    word-break: keep-all; overflow-wrap: anywhere;
+  }
+  .repo-quote .q-num { color: var(--gold); font-weight: 900; font-size: 13.5px; }
+
+  /* Band 3: Bottom (Hashtags + Footer) */
+  .result-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
   .result-tag {
-    font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+    font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
     background: var(--panel-2); border: 1px solid var(--border); color: #fff;
   }
   .result-tag.gold { background: #3b2f0b; border-color: #ffd43b; color: #fff6c2; }
   .result-tag.danger { background: #38161e; border-color: #ff5c77; color: #ffe3e8; }
 
-  .repo-footer { font-size: 10px; color: var(--muted); text-align: center; border-top: 1px dashed var(--border); padding-top: 6px; }
+  .repo-footer { font-size: 10px; color: var(--muted); text-align: center; border-top: 1px dashed var(--border); padding-top: 5px; }
   .res-sparkle { position: absolute; top: -26px; pointer-events: none; font-weight: 900; animation: resFall linear forwards; }
   @keyframes resFall {
     0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0.95; }
@@ -736,10 +830,10 @@
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 8px;
-    margin-top: 8px;
+    margin-top: 7px;
   }
   .result-sub-btn {
-    padding: 10px 6px;
+    padding: 9px 6px;
     font-size: 12px;
     font-weight: 900;
     border-radius: 12px;
@@ -823,6 +917,40 @@
     text-shadow: 0 0 28px color-mix(in srgb, var(--mc) 60%, transparent);
     animation: cdPop 0.65s ease-out;
   }
+  .beat-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 3px solid #74c0fc;
+    pointer-events: none;
+    z-index: 15;
+    transform: translate(-50%, -50%) scale(0.4);
+    animation: beatRingOut 0.42s ease-out forwards;
+  }
+  @keyframes beatRingOut {
+    0% { opacity: 0.95; width: 22px; height: 22px; transform: translate(-50%, -50%) scale(0.6); }
+    100% { opacity: 0; width: 88px; height: 88px; transform: translate(-50%, -50%) scale(1.25); }
+  }
+  .result-tag.perfect {
+    background: linear-gradient(90deg, #3b2f0b, #4c1d95);
+    border-color: #fde047;
+    color: #fff6c2;
+    box-shadow: 0 0 10px rgba(253, 224, 71, 0.45);
+  }
+  .repo-card.perfect-card {
+    border-color: #fde047;
+    box-shadow: 0 0 22px rgba(253, 224, 71, 0.35);
+  }
+  #domeViewport.mode-encore #modeFrameOverlay {
+    border: 7px solid #ff6b9d;
+    box-shadow: inset 0 0 28px rgba(255, 107, 157, 0.72);
+  }
+  .encore-hint {
+    font-size: 10.5px;
+    color: var(--muted);
+    text-align: center;
+    padding-top: 2px;
+  }
+  .encore-hint b { color: var(--gold); }
   @keyframes cdPop {
     0% { transform: scale(0.5); opacity: 0.2; }
     50% { transform: scale(1.18); opacity: 1; }
@@ -835,6 +963,7 @@
 
   <!-- TITLE SCREEN -->
   <section id="titleScreen" class="screen active">
+    <canvas id="titleIdolCanvas" width="440" height="820"></canvas>
     <div id="titleFallLayer"></div>
     <div class="title-content">
       <div style="width:100%;">
@@ -878,7 +1007,7 @@
       </div>
 
       <div id="callAlert">黄緑くーん！</div>
-      <div id="biasNoticeChip" style="position:absolute; top:38px; left:12px; z-index:12; pointer-events:none; display:none; padding:2px 9px; border-radius:999px; font-size:10px; font-weight:900; background:rgba(36,24,52,0.9); border:1.5px solid #ffd43b; color:#fff3bf;">反対側がザワつき中…！</div>
+
 
       <div id="fanLayer"></div>
       <div id="ambientSparkleLayer"></div>
@@ -917,7 +1046,6 @@
       </div>
 
       <div class="hand-stats">
-
         <div class="hand-combo-box">
           <span class="hud-label">コンボ</span>
           <span id="comboVal">0</span>
@@ -948,7 +1076,7 @@
     </div>
   </section>
 
-  <!-- RESULT SCREEN -->
+  <!-- RESULT SCREEN (3-Band Nuki-Cut Layout) -->
   <section id="resultScreen" class="screen">
     <div id="resultSpotlightLayer">
       <div class="spot-beam spot-left"></div>
@@ -956,15 +1084,27 @@
     </div>
     <div id="resultSparkleLayer"></div>
     <div class="repo-card">
-      <div class="repo-header">
-        <div>
-          <div class="repo-tag" id="resColorBadge">終演後ライブレポ</div>
+      <!-- Band 1: Top (Title + Score + Rank) -->
+      <div class="repo-top-band">
+        <div class="repo-top-left">
+          <div class="repo-header-meta">
+            <div class="repo-tag" id="resColorBadge">終演後ライブレポ</div>
+          </div>
+          <div class="repo-title" id="resTitle">『全方位キラー・神対応アイドル』</div>
+          <div class="repo-score-strip" id="resStats"></div>
         </div>
         <div class="repo-rank" id="resRank">SSS</div>
       </div>
-      <div class="repo-title" id="resTitle">『全方位キラー・神対応アイドル』</div>
+
+      <!-- Band 2: Middle (Nuki-Cut Frame) -->
+      <div class="nuki-frame">
+        <canvas id="nukiCanvas" width="640" height="360"></canvas>
+        <div class="nuki-badge"><span class="nuki-dot"></span><span>LIVE CAM</span></div>
+        <div class="nuki-flash" id="nukiFlash"></div>
+      </div>
       <div class="repo-quote" id="resQuote">本日の黄緑くん、キラキラ笑顔でファンサ 10 回！さすがファンサマシーン！</div>
-      <div class="stats-grid" id="resStats"></div>
+
+      <!-- Band 3: Bottom (Hashtags + Footer) -->
       <div class="result-tags" id="resTags"></div>
       <div class="repo-footer">上の方も見えてるよ</div>
     </div>
@@ -1009,47 +1149,6 @@
     <button class="secondary-btn" id="closeDexBtn" type="button">閉じる</button>
   </div>
 </div>
-
-
-<script>
-(function() {
-  const FALLBACK_COLORS = [
-    { name:'赤', hex:'#ff2a2a', pastel:'#ffe3e3', darkText:false },
-    { name:'ピンク', hex:'#faa2c1', pastel:'#fff0f6', darkText:true },
-    { name:'オレンジ', hex:'#ff922b', pastel:'#fff4e6', darkText:true },
-    { name:'黄色', hex:'#ffe066', pastel:'#fff9db', darkText:true },
-    { name:'黄緑', hex:'#c0eb75', pastel:'#f4fce3', darkText:true },
-    { name:'緑', hex:'#20c997', pastel:'#e6fcf5', darkText:false },
-    { name:'青', hex:'#339af0', pastel:'#e7f5ff', darkText:false },
-    { name:'紫', hex:'#9775fa', pastel:'#f3f0ff', darkText:false },
-    { name:'白', hex:'#e2e6ea', pastel:'#f8f9fa', darkText:true }
-  ];
-  function ensureColorGrid() {
-    const grid = document.getElementById('colorGrid');
-    if (!grid || grid.children.length > 0) return;
-    FALLBACK_COLORS.forEach((c, idx) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'color-btn' + (idx === 4 ? ' selected' : '');
-      btn.innerHTML = `<span class="color-dot" style="background:${c.hex}"></span><span>${c.name}</span>`;
-      btn.addEventListener('click', () => {
-        document.documentElement.style.setProperty('--mc', c.hex);
-        document.documentElement.style.setProperty('--title-bg', c.pastel);
-        grid.querySelectorAll('.color-btn').forEach(b => b.classList.remove('selected'));
-        btn.classList.add('selected');
-        document.querySelectorAll('.primary-btn, .side-btn').forEach(b => b.classList.toggle('light-text', !!c.darkText));
-        if (typeof window.__syncColorTheme === 'function') window.__syncColorTheme(c);
-      });
-      grid.appendChild(btn);
-    });
-  }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', ensureColorGrid);
-  } else {
-    ensureColorGrid();
-  }
-})();
-</script>
 
 <script>
 (() => {
@@ -1102,18 +1201,9 @@
   }
 
   const ALL_DEX_TAGS = [
-    '#天才ハートキラー',
-    '#キュートなキス顔',
-    '#見つける天才',
-    '#天才スナイパー',
-    '#天才ファンサ職人',
-    '#名前呼び対応',
-    '#同担連番',
-    '#双眼鏡見えてる？',
-    '#カメラ目線',
-    '#メンバー絡み',
-    '#プロポーズ成功',
-    '#他担狩り',
+    '#天才ハートキラー', '#キュートなキス顔', '#見つける天才', '#天才スナイパー',
+    '#天才ファンサ職人', '#名前呼び対応', '#同担連番', '#双眼鏡見えてる？',
+    '#カメラ目線', '#メンバー絡み', '#プロポーズ成功', '#ノーミス完走', '#他担狩り', '#コロペン最悪'
   ];
   const DEX_HINTS = {
     '#天才ハートキラー': 'ハートうちわのファンサを1位で決めよう',
@@ -1127,7 +1217,9 @@
     '#カメラ目線': 'カメラ目線ファンサを1回以上決めよう',
     '#メンバー絡み': 'メンバー絡みファンサを1回以上決めよう',
     '#プロポーズ成功': 'プロポーズうちわを1回以上決めよう',
+    '#ノーミス完走': 'ファンサ10回以上で他担・コロペン誤爆ゼロで完走しよう',
     '#他担狩り': '他担に1回以上誤爆してみよう',
+    '#コロペン最悪': 'コロペン（メンカラペンライト＋他メンうちわ）に1回以上誤爆してみよう'
   };
   function loadDexTags() {
     try {
@@ -1167,14 +1259,11 @@
     }
   }
 
-  /* Unified Modal Controller */
   const rankingModal = document.getElementById('rankingModal');
   const dexModal = document.getElementById('dexModal');
   function setModalOpen(modalName, open) {
-    const rOpen = modalName === 'ranking' ? !!open : false;
-    const dOpen = modalName === 'dex' ? !!open : false;
-    if (rankingModal) rankingModal.classList.toggle('open', rOpen);
-    if (dexModal) dexModal.classList.toggle('open', dOpen);
+    if (rankingModal) rankingModal.classList.toggle('open', modalName === 'ranking' && !!open);
+    if (dexModal) dexModal.classList.toggle('open', modalName === 'dex' && !!open);
     if (open && modalName === 'ranking') renderRanking();
     if (open && modalName === 'dex') renderDexModal();
   }
@@ -1182,6 +1271,7 @@
   let audioCtx = null;
   let bgmTimer = null;
   let bgmStep = 0;
+  let lastBeatAt = 0;
 
   function ensureAudio() {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1248,19 +1338,11 @@
   function startBgm() {
     stopBgm();
     bgmStep = 0;
-    // 「Come On A My House」風の弾むDメジャー系（D -> G -> A -> Bm -> G -> A -> D -> A7）
     const bassProg = [293.66, 392.00, 440.00, 246.94, 392.00, 440.00, 293.66, 220.00];
     const chordStabs = [
-      [587.33, 739.99, 880.00],
-      [392.00, 493.88, 587.33],
-      [440.00, 554.37, 659.25],
-      [493.88, 587.33, 739.99],
-      [392.00, 493.88, 587.33],
-      [440.00, 554.37, 659.25],
-      [587.33, 739.99, 880.00],
-      [440.00, 554.37, 783.99]
+      [587.33, 739.99, 880.00], [392.00, 493.88, 587.33], [440.00, 554.37, 659.25], [493.88, 587.33, 739.99],
+      [392.00, 493.88, 587.33], [440.00, 554.37, 659.25], [587.33, 739.99, 880.00], [440.00, 554.37, 783.99]
     ];
-    // 掛け合い＆ステップ感のあるキャッチーなリフ（0=休符）
     const mainRiff = [
       1174.66, 0, 1479.98, 1760.00, 0, 1479.98, 1174.66, 1318.51,
       1567.98, 0, 1174.66, 1479.98, 0, 1318.51, 987.77, 1174.66,
@@ -1284,85 +1366,56 @@
       const transpose = isFever ? 1.122 : (isSabi ? 1.059 : 1.0);
       const bounceMs = (stepInBar % 2 === 1) ? 18 : 0;
 
-      // 4つ打ち＋裏ベースでウキウキ感を出す
       if (stepInBar % 2 === 0) {
+        lastBeatAt = performance.now();
         beep(bassProg[bar] * transpose * 0.5, 0.14, 'triangle', 0.042);
-      } else if (stepInBar === 5) {
-        beep(bassProg[bar] * transpose * 0.75, 0.11, 'triangle', 0.025);
       }
+      else if (stepInBar === 5) beep(bassProg[bar] * transpose * 0.75, 0.11, 'triangle', 0.025);
 
-      // 明るいブラス/ベル風の裏打ちコード（0, 2, 4, 6）
       if (stepInBar % 2 === 0) {
         const vol = (stepInBar === 0) ? 0.024 : 0.014;
-        chordStabs[bar].forEach((f, i) => {
-          setTimeout(() => beep(f * transpose, 0.16, 'triangle', vol), i * 16);
-        });
+        chordStabs[bar].forEach((f, i) => setTimeout(() => beep(f * transpose, 0.16, 'triangle', vol), i * 16));
       }
-
-      // 軽快な手拍子（2, 6）
-      if (stepInBar === 2 || stepInBar === 6) {
-        setTimeout(() => playClap(isSabi ? 0.024 : 0.018), bounceMs);
-      }
-
-      // 弾むメロディ＋ハモリ
+      if (stepInBar === 2 || stepInBar === 6) setTimeout(() => playClap(isSabi ? 0.024 : 0.018), bounceMs);
       const note = (isSabi ? sabiRiff : mainRiff)[phraseIdx];
       if (note > 0) {
         setTimeout(() => {
           const f = note * transpose;
           beep(f, 0.16, 'sine', isFever ? 0.056 : 0.045);
-          if (isSabi || isFever) {
-            beep(f * 1.25, 0.14, 'sine', 0.018);
-          }
-          if (stepInBar === 0 || stepInBar === 4) {
-            beep(f * 2.0, 0.11, 'sine', 0.014);
-          }
+          if (isSabi || isFever) beep(f * 1.25, 0.14, 'sine', 0.018);
+          if (stepInBar === 0 || stepInBar === 4) beep(f * 2.0, 0.11, 'sine', 0.014);
         }, bounceMs);
       }
-
       bgmStep++;
     }, 174);
   }
   function stopBgm() { if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; } }
 
   const sfx = {
+    onBeat: () => {
+      beep(1567.98, 0.08, 'triangle', 0.09);
+      setTimeout(() => beep(2349.32, 0.14, 'sine', 0.085), 24);
+    },
     sparkle: (combo) => {
       const step = Math.min(combo || 1, 24);
       const semitoneRatio = Math.pow(2, Math.min(step, 14) / 24);
-      const baseNotes = [1174.66, 1567.98, 2093.0];
-      const extraNotes = step >= 8 ? [2637.02] : [];
-      const topNotes = step >= 16 ? [3135.96] : [];
-      const notes = [...baseNotes, ...extraNotes, ...topNotes];
+      const notes = [1174.66, 1567.98, 2093.0, ...(step >= 8 ? [2637.02] : []), ...(step >= 16 ? [3135.96] : [])];
       notes.forEach((f, i) => {
         const isLast = i === notes.length - 1;
         setTimeout(() => {
           beep(f * semitoneRatio, isLast ? 0.28 : 0.12, 'sine', isLast ? 0.10 : 0.075);
-          if (step >= 5 && i === 0) {
-            beep(f * semitoneRatio * 1.5, 0.16, 'triangle', 0.032);
-          }
+          if (step >= 5 && i === 0) beep(f * semitoneRatio * 1.5, 0.16, 'triangle', 0.032);
         }, i * 34);
       });
     },
     bigHit: (combo) => { sfx.sparkle((combo || 1) + 3); },
     flip: () => beep(520, 0.05, 'triangle', 0.07, 740),
-    call: () => {},
     festival: () => { [523,659,784,1047,1319,1568].forEach((f,i)=>setTimeout(()=>beep(f,0.19,'triangle',0.12), i*55)); playCheer(); },
-    cam: () => {
-      const notes = [1567.98, 2093.0, 2637.02, 3135.96];
-      notes.forEach((f, i) => {
-        setTimeout(() => {
-          beep(f, i === notes.length - 1 ? 0.30 : 0.12, 'sine', i === notes.length - 1 ? 0.10 : 0.075);
-        }, i * 38);
-      });
-    },
+    cam: () => { [1567.98, 2093.0, 2637.02, 3135.96].forEach((f, i) => setTimeout(() => beep(f, i === 3 ? 0.30 : 0.12, 'sine', i === 3 ? 0.10 : 0.075), i * 38)); },
     buddy: () => {
       beep(987.77, 0.09, 'sine', 0.09, 1567.98);
-      setTimeout(() => {
-        beep(1567.98, 0.20, 'sine', 0.085);
-        beep(1975.53, 0.24, 'sine', 0.065);
-      }, 75);
-      setTimeout(() => {
-        beep(2637.02, 0.22, 'sine', 0.055);
-      }, 155);
+      setTimeout(() => { beep(1567.98, 0.20, 'sine', 0.085); beep(1975.53, 0.24, 'sine', 0.065); }, 75);
+      setTimeout(() => beep(2637.02, 0.22, 'sine', 0.055), 155);
     },
     propose: () => { [523,659,784,1047,1319,1568].forEach((f,i)=>setTimeout(()=>beep(f,0.22,'sine',0.12), i*65)); playCheer(); },
     goal: () => { [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,0.18,'triangle',0.13), i*75)); }
@@ -1427,7 +1480,6 @@
       ? `<circle cx="20" cy="26" r="3.6" fill="none" stroke="#333" stroke-width="1.2"/>
          <circle cx="28" cy="26" r="3.6" fill="none" stroke="#333" stroke-width="1.2"/>
          <line x1="23.6" y1="26" x2="24.4" y2="26" stroke="#333" stroke-width="1.2"/>` : '';
-    const arms = ``;
     let backHair = '', frontHair = '';
     if (hairStyle === 'twin') {
       backHair = `<circle cx="12" cy="21" r="6" fill="${hairColor}"/><circle cx="36" cy="21" r="6" fill="${hairColor}"/>`;
@@ -1445,20 +1497,13 @@
       frontHair = `<path d="M12 22 C12 10 36 10 36 22 C33 16 29 14 24 14 C19 14 15 16 12 22 Z" fill="${hairColor}"/>
                    <path d="M13 18 L18 21 L22 16 L26 21 L31 16 L35 20 L34 14 L14 14 Z" fill="${hairColor}"/>`;
     }
-    const ribbon = hasRibbon
-      ? `<polygon points="18,12 24,15 18,18" fill="${penHex}" stroke="#1a1a26" stroke-width="0.6"/>
-         <polygon points="30,12 24,15 30,18" fill="${penHex}" stroke="#1a1a26" stroke-width="0.6"/>` : '';
-    const band = (hasBand && !hasRibbon)
-      ? `<path d="M14 18 Q24 11 34 18" stroke="${penHex}" stroke-width="2.5" fill="none"/>` : '';
-    const bino = (isBonus && !happy)
-      ? `<rect x="16" y="23" width="6" height="5" rx="2" fill="#333" stroke="#ffd43b" stroke-width="1.2"/>
-         <rect x="26" y="23" width="6" height="5" rx="2" fill="#333" stroke="#ffd43b" stroke-width="1.2"/>
-         <line x1="22" y1="25" x2="26" y2="25" stroke="#ffd43b" stroke-width="1.5"/>` : '';
+    const ribbon = hasRibbon ? `<polygon points="18,12 24,15 18,18" fill="${penHex}" stroke="#1a1a26" stroke-width="0.6"/><polygon points="30,12 24,15 30,18" fill="${penHex}" stroke="#1a1a26" stroke-width="0.6"/>` : '';
+    const band = (hasBand && !hasRibbon) ? `<path d="M14 18 Q24 11 34 18" stroke="${penHex}" stroke-width="2.5" fill="none"/>` : '';
+    const bino = (isBonus && !happy) ? `<rect x="16" y="23" width="6" height="5" rx="2" fill="#333" stroke="#ffd43b" stroke-width="1.2"/><rect x="26" y="23" width="6" height="5" rx="2" fill="#333" stroke="#ffd43b" stroke-width="1.2"/><line x1="22" y1="25" x2="26" y2="25" stroke="#ffd43b" stroke-width="1.5"/>` : '';
 
     return `<svg class="fan-svg" viewBox="0 0 48 46">
       ${backHair}
       <path d="M13 46 C13 36 35 36 35 46 Z" fill="${shirtColor}" stroke="#1c1c26" stroke-width="1.2"/>
-      ${arms}
       <circle cx="24" cy="25" r="11.5" fill="#ffe0bd"/>
       ${frontHair}${band}${ribbon}${face}${glasses}${bino}
     </svg>`;
@@ -1485,7 +1530,7 @@
     setModalOpen(null, false);
     Object.values(screens).forEach(s => s.classList.remove('active'));
     screens[n].classList.add('active');
-    if (n === 'title') startTitleFall();
+    if (n === 'title') { startTitleFall(); setTimeout(() => startTitleIdolLoop(), 30); }
     else stopTitleFall();
   };
 
@@ -1518,39 +1563,50 @@
   }
 
   window.__syncColorTheme = (c) => {
-    const match = COLORS.find(x => x.name === c.name) || c;
-    applyColorTheme(match);
+    const next = COLORS.find(x => x.name === c.name) || c;
+    if (selectedColor && selectedColor.name === next.name) blondeHair = !blondeHair;
+    else blondeHair = false;
+    applyColorTheme(next);
   };
+  let blondeHair = false;
+  function getHairColor() {
+    return blondeHair ? '#f6d365' : '#161826';
+  }
   function applyColorTheme(c) {
     selectedColor = c;
     document.documentElement.style.setProperty('--mc', c.hex);
     document.documentElement.style.setProperty('--title-bg', c.pastel);
-    document.querySelectorAll('.primary-btn, .side-btn').forEach(btn => {
-      btn.classList.toggle('light-text', !!c.darkText);
-    });
+    if (screens && screens.title) {
+      screens.title.classList.toggle('blonde-mode', !!blondeHair);
+    }
+    document.querySelectorAll('.primary-btn, .side-btn').forEach(btn => btn.classList.toggle('light-text', !!c.darkText));
   }
 
-  try {
-    const colorGrid = document.getElementById('colorGrid');
-    if (colorGrid && Array.isArray(COLORS)) {
-      colorGrid.innerHTML = '';
-      COLORS.forEach((c, idx) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'color-btn' + (idx === 4 ? ' selected' : '');
-        btn.innerHTML = `<span class="color-dot" style="background:${c.hex}"></span><span>${c.name}</span>`;
-        btn.onclick = () => {
-          applyColorTheme(c);
-          document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('selected'));
-          btn.classList.add('selected');
-          try { beep(500 + idx*35, 0.06, 'sine', 0.08); } catch(e) {}
-        };
-        colorGrid.appendChild(btn);
-      });
-    }
-    applyColorTheme(selectedColor);
-    startTitleFall();
-  } catch (e) { console.error('colorGrid init error:', e); }
+  const colorGrid = document.getElementById('colorGrid');
+  if (colorGrid) {
+    colorGrid.innerHTML = '';
+    COLORS.forEach((c, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'color-btn' + (idx === 4 ? ' selected' : '');
+      btn.innerHTML = `<span class="color-dot" style="background:${c.hex}"></span><span>${c.name}</span>`;
+      btn.onclick = () => {
+        if (selectedColor && selectedColor.name === c.name) {
+          blondeHair = !blondeHair;
+        } else {
+          blondeHair = false;
+        }
+        applyColorTheme(c);
+        colorGrid.querySelectorAll('.color-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        try { beep(blondeHair ? 880 : 500 + idx*35, 0.07, 'sine', 0.08); } catch(e) {}
+      };
+      colorGrid.appendChild(btn);
+    });
+  }
+  applyColorTheme(selectedColor);
+  startTitleFall();
+  setTimeout(() => startTitleIdolLoop(), 40);
 
   const domeViewport = document.getElementById('domeViewport');
   const domeCanvas = document.getElementById('domeCanvas');
@@ -1565,7 +1621,6 @@
   const scoreVal = document.getElementById('scoreVal');
   const comboVal = document.getElementById('comboVal');
   const balanceKnob = document.getElementById('balanceKnob');
-  const sidePillTop = document.getElementById('sidePillTop');
   const callAlert = document.getElementById('callAlert');
   const idleBarPill = document.getElementById('idleBarPill');
   const festivalBarPill = document.getElementById('festivalBarPill');
@@ -1580,6 +1635,8 @@
   const btnStand = document.getElementById('btnStand');
   const badgeArena = document.getElementById('badgeArena');
   const badgeStand = document.getElementById('badgeStand');
+  const nukiCanvas = document.getElementById('nukiCanvas');
+  const nukiFlash = document.getElementById('nukiFlash');
 
   let state = {};
   let loopId = null;
@@ -1603,7 +1660,7 @@
       feverWrap.classList.add('active');
       feverLabelText.textContent = 'FEVER TIME';
       feverPctText.textContent = state.festivalActive.toFixed(1) + 's';
-      feverFill.style.width = Math.max(0, Math.min(100, (state.festivalActive / 6.0) * 100)) + '%';
+      feverFill.style.width = Math.max(0, Math.min(100, (state.festivalActive / 8.8) * 100)) + '%';
     } else {
       feverWrap.classList.remove('active');
       feverLabelText.textContent = 'FEVER';
@@ -1619,7 +1676,7 @@
     if (state.fever >= 100) {
       state.fever = 0;
       state.festivalTriggered = true;
-      state.festivalActive = 6.0;
+      state.festivalActive = 8.8;
       updateFeverUI();
       sfx.festival();
       triggerShake();
@@ -1633,24 +1690,14 @@
     const el = document.createElement('div');
     el.className = 'combo-pop';
     el.textContent = `${combo}combo!`;
-    el.style.left = x + 'px';
-    el.style.top = y + 'px';
+    el.style.left = x + 'px'; el.style.top = y + 'px';
     domeViewport.appendChild(el);
     setTimeout(() => el.remove(), 920);
   }
 
   function updateAmbientSparkles(combo, isSabi=false) {
-    let target = 0;
-    if (isSabi) target = 30;
-    else if (combo >= 5) target = 24;
-    else if (combo >= 3) target = 14;
-    else if (combo >= 1) target = 6;
-
-    const current = ambientSparkleLayer.children.length;
-    if (target < current) {
-      while (ambientSparkleLayer.children.length > target) ambientSparkleLayer.lastChild.remove();
-      return;
-    }
+    let target = isSabi ? 30 : (combo >= 5 ? 24 : (combo >= 3 ? 14 : (combo >= 1 ? 6 : 0)));
+    while (ambientSparkleLayer.children.length > target) ambientSparkleLayer.lastChild.remove();
     const syms = ['✦', '★', '♥', '✧', '♡'];
     const palette = [selectedColor.hex, '#ffd43b', '#ff85b3', '#ffffff', '#74c0fc', '#b197fc'];
     while (ambientSparkleLayer.children.length < target) {
@@ -1677,9 +1724,9 @@
     stopResultSparkles();
     if (rank === 'SSS') resultSpotlightLayer.style.display = 'block';
     let config = null;
-    if (rank === 'SSS') config = { count: 4, interval: 220, syms: ['★', '♥', '✦', '♡', '✧', '♪'], sizeMin: 14, sizeMax: 24 };
-    else if (rank === 'SS') config = { count: 3, interval: 320, syms: ['★', '♥', '✦', '♡'], sizeMin: 12, sizeMax: 20 };
-    else if (rank === 'S') config = { count: 2, interval: 480, syms: ['★', '✦', '♡'], sizeMin: 11, sizeMax: 17 };
+    if (rank === 'SSS') config = { count: 2, interval: 680, syms: ['★', '✦', '♡'], sizeMin: 12, sizeMax: 18 };
+    else if (rank === 'SS') config = { count: 2, interval: 820, syms: ['★', '✦'], sizeMin: 11, sizeMax: 16 };
+    else if (rank === 'S') config = { count: 1, interval: 960, syms: ['✦', '♡'], sizeMin: 10, sizeMax: 14 };
     if (!config) return;
 
     const palette = [selectedColor.hex, '#ffd43b', '#ffffff', '#ff85b3', '#74c0fc', '#b197fc'];
@@ -1705,7 +1752,7 @@
 
   function spawnSparkleShower(amount=16, heavyFestival=false) {
     const symbols = ['★', '♥', '✦', '♡', '✧', '♪'];
-    const palette = [selectedColor.hex, '#ffd43b', '#ffffff', '#ff85b3', '#74c0fc', '#b197fc', '#ffe066'];
+    const palette = [selectedColor.hex, '#fde047', '#f472b6', '#fbcfe8', '#7dd3fc', '#ffffff'];
     for (let i = 0; i < amount; i++) {
       if (confettiLayer.children.length > 95) break;
       const el = document.createElement('div');
@@ -1755,7 +1802,7 @@
   }
 
   function spawnBurst(cx, cy) {
-    const symbols = ['♥', '✦', '★', '♡'];
+    const symbols = ['✦', '♥', '★', '✧'];
     for (let i = 0; i < 10; i++) {
       const ang = (Math.PI * 2 * i) / 10 + (Math.random() - 0.5) * 0.4;
       const dist = 32 + Math.random() * 38;
@@ -1780,7 +1827,7 @@
     setTimeout(() => el.remove(), 820);
   }
 
-  /* 密集度と遠近感：アリーナは奥に行くほど、スタンドは上に行くほど縮小して敷き詰める */
+
   function renderCrowdBackground(w, h, side, progress) {
     domeCtx.clearRect(0, 0, w, h);
     const scrollPx = progress * w * 3.2;
@@ -1788,7 +1835,6 @@
     if (side === 'stand') {
       domeCtx.fillStyle = '#141129';
       domeCtx.fillRect(0, 0, w, h);
-
       const rows = 18, rowStart = h * 0.12, rowEnd = h * 0.89, rowH = (rowEnd - rowStart) / rows;
       for (let r = 0; r < rows; r++) {
         const y = rowStart + r * rowH;
@@ -1807,7 +1853,9 @@
           const isMine = seed < 26;
           domeCtx.fillStyle = isMine ? selectedColor.hex : COLORS[seed % COLORS.length].hex;
           domeCtx.globalAlpha = isMine ? 0.68 : 0.46;
-          domeCtx.beginPath(); domeCtx.arc(px + headR * 0.7, y - headR * 0.4, headR * 0.62, 0, Math.PI * 2); domeCtx.fill();
+          const swayX = Math.sin(performance.now() * 0.004 + r * 0.6 + i * 0.35) * (1.2 + depthT * 2.4);
+          domeCtx.beginPath(); domeCtx.arc(px + headR * 0.7 + swayX, y - headR * 0.4, headR * 0.68, 0, Math.PI * 2); domeCtx.fill();
+          domeCtx.fillRect(px + swayX - 1.1, y - headR * 1.4, 2.2, headR * 2.0);
           domeCtx.globalAlpha = 1;
         }
       }
@@ -1815,12 +1863,9 @@
       domeCtx.fillStyle = '#0d0b1a'; domeCtx.fillRect(0, h * 0.90 + 4, w, h * 0.10);
     } else {
       const horizon = h * 0.22;
-      domeCtx.fillStyle = '#1b1536';
-      domeCtx.fillRect(0, 0, w, horizon);
+      domeCtx.fillStyle = '#1b1536'; domeCtx.fillRect(0, 0, w, horizon);
       domeCtx.fillStyle = selectedColor.hex; domeCtx.globalAlpha = 0.30; domeCtx.fillRect(w * 0.18, horizon - 14, w * 0.64, 14); domeCtx.globalAlpha = 1;
-      domeCtx.fillStyle = '#15112b';
-      domeCtx.fillRect(0, horizon, w, h - horizon);
-
+      domeCtx.fillStyle = '#15112b'; domeCtx.fillRect(0, horizon, w, h - horizon);
       const rows = 17;
       for (let r = 0; r < rows; r++) {
         const t = r / (rows - 1), ease = t * t, y = horizon + 8 + ease * (h * 0.66);
@@ -1835,7 +1880,9 @@
           const isMine = seed < 28;
           domeCtx.fillStyle = isMine ? selectedColor.hex : COLORS[seed % COLORS.length].hex;
           domeCtx.globalAlpha = isMine ? 0.68 : 0.46;
-          domeCtx.beginPath(); domeCtx.arc(px + headR * 0.7, y - headR * 0.5, headR * 0.65, 0, Math.PI * 2); domeCtx.fill();
+          const swayX = Math.sin(performance.now() * 0.004 + r * 0.6 + i * 0.35) * (1.2 + ease * 2.4);
+          domeCtx.beginPath(); domeCtx.arc(px + headR * 0.7 + swayX, y - headR * 0.5, headR * 0.7, 0, Math.PI * 2); domeCtx.fill();
+          domeCtx.fillRect(px + swayX - 1.1, y - headR * 1.4, 2.2, headR * 2.0);
           domeCtx.globalAlpha = 1;
         }
       }
@@ -1854,28 +1901,23 @@
     state.fans = [];
     state.pairEls = [];
     const wrongPool = getDistinctWrongColors(selectedColor);
-
     const standRows = [25, 37, 49, 61, 73, 85];
     const arenaRows = [34, 46, 58, 70, 82, 92];
     const cols = 26;
     const colStep = 1.04 / (cols - 1);
-
-    const pairSide = Math.random() < 0.5 ? 'stand' : 'arena';
-    const pairRow = pairSide === 'stand' ? 61 : 70;
-    const pairCol = 12;
-    const pairT = -0.02 + pairCol * colStep;
-
-    const colColorHistory = {
-      stand: Array.from({ length: cols }, () => []),
-      arena: Array.from({ length: cols }, () => [])
-    };
+    const pairConfigs = [
+      { id: 'p_stand_1', side: 'stand', row: 61, col: 8 },
+      { id: 'p_stand_2', side: 'stand', row: 73, col: 19 },
+      { id: 'p_arena_1', side: 'arena', row: 70, col: 6 },
+      { id: 'p_arena_2', side: 'arena', row: 82, col: 18 }
+    ];
+    const colColorHistory = { stand: Array.from({ length: cols }, () => []), arena: Array.from({ length: cols }, () => []) };
 
     const pickSpreadColor = (side, colIdx, prevMine) => {
       const hist = colColorHistory[side][colIdx];
       const last = hist.length ? hist[hist.length - 1] : null;
       const prev2 = hist.length >= 2 ? hist[hist.length - 2] : null;
       const sameRun = (last && last === prev2) ? 2 : (last ? 1 : 0);
-
       const forceWrong = prevMine || (sameRun >= 2 && last === selectedColor.name);
       let chosen;
       if (forceWrong) {
@@ -1884,9 +1926,8 @@
         chosen = pool[(Math.floor(Math.random() * pool.length) + colIdx + hist.length) % pool.length];
       } else {
         const wantMine = Math.random() < 0.44;
-        if (wantMine) {
-          chosen = selectedColor;
-        } else {
+        if (wantMine) chosen = selectedColor;
+        else {
           const candidates = wrongPool.filter(c => !(sameRun >= 2 && c.name === last));
           const pool = candidates.length ? candidates : wrongPool;
           chosen = pool[Math.floor(Math.random() * pool.length)];
@@ -1899,44 +1940,72 @@
     const bonusCols = [4, 9, 13, 18, 22];
     const bonusRowMap = { 4: 25, 9: 37, 13: 25, 18: 49, 22: 37 };
 
+    const arenaNinchiCols = [5, 13, 21];
+    const arenaNinchiRowMap = { 5: 46, 13: 58, 21: 70 };
     const spawnRow = (side, yPct, is2F, rowIdx) => {
       let prevMine = false, prevUchiwaId = null;
       const staggerOffset = (rowIdx % 2 === 1) ? colStep * 0.5 : 0;
       for (let c = 0; c < cols; c++) {
-        if (side === pairSide && yPct === pairRow && (c === pairCol || c === pairCol + 1)) continue;
+        if (pairConfigs.some(pc => side === pc.side && yPct === pc.row && (c === pc.col || c === pc.col + 1))) continue;
         if (side === 'stand' && bonusCols.includes(c) && bonusRowMap[c] === yPct) {
           const worldT = -0.02 + c * colStep + staggerOffset;
-          createFanNode({
-            side:'stand', worldT, yPct,
-            is2F:true, u:{ id:'bonus', label:'双眼鏡見て!', singOk:true, buddyOk:true },
-            isWrong:false, penColor:selectedColor, type:'bonus'
-          });
+          createFanNode({ side:'stand', worldT, yPct, is2F:true, u:{ id:'bonus', label:'双眼鏡見て!', singOk:true, buddyOk:true }, isWrong:false, penColor:selectedColor, type:'bonus' });
+          prevMine = true;
+          continue;
+        }
+        if (side === 'arena' && arenaNinchiCols.includes(c) && arenaNinchiRowMap[c] === yPct) {
+          const worldT = -0.02 + c * colStep + staggerOffset;
+          createFanNode({ side:'arena', worldT, yPct, is2F:false, u:{ id:'ninchi', label:'認知', singOk:true, buddyOk:true }, isWrong:false, penColor:selectedColor, type:'bonus' });
           prevMine = true;
           continue;
         }
         const worldT = -0.02 + c * colStep + staggerOffset;
         const u = pickUchiwa(prevUchiwaId);
         prevUchiwaId = u.id;
-        const penColor = pickSpreadColor(side, c, prevMine);
-        const isWrong = penColor.name !== selectedColor.name;
+        const penColor = (side === 'arena' && c % 2 === 0 && !prevMine) ? selectedColor : pickSpreadColor(side, c, prevMine);
+        let isWrong = penColor.name !== selectedColor.name;
+        let isCoropen = false;
+        if (!isWrong && Math.random() < 0.10) {
+          isCoropen = true;
+          isWrong = true;
+          const altPool = wrongPool.length ? wrongPool : COLORS.filter(c => c.name !== selectedColor.name);
+          const uchiwaColor = altPool[Math.floor(Math.random() * altPool.length)];
+          const uCoropen = { id: 'wink', label: 'ウインク', singOk: true, buddyOk: true };
+          prevMine = false;
+          const node = createFanNode({ side, worldT, yPct, is2F, u: uCoropen, isWrong: true, isCoropen: true, penColor: selectedColor, type:'normal' });
+          if (node && node.el) {
+            const propRow = node.el.querySelector('.fan-props-row');
+            if (propRow) {
+              propRow.style.setProperty('--prop-accent', uchiwaColor.hex);
+              const uchiwaEl = propRow.querySelector('.round-uchiwa');
+              if (uchiwaEl) {
+                uchiwaEl.style.borderColor = uchiwaColor.hex;
+                uchiwaEl.style.color = uchiwaColor.hex;
+              }
+            }
+          }
+          continue;
+        }
         prevMine = !isWrong;
-        createFanNode({ side, worldT, yPct, is2F, u, isWrong, penColor, type:'normal' });
+        createFanNode({ side, worldT, yPct, is2F, u, isWrong, isCoropen: false, penColor, type:'normal' });
       }
     };
 
     for (let rIdx = 0; rIdx < standRows.length; rIdx++) spawnRow('stand', standRows[rIdx], standRows[rIdx] <= 49, rIdx);
     for (let rIdx = 0; rIdx < arenaRows.length; rIdx++) spawnRow('arena', arenaRows[rIdx], false, rIdx);
 
-    const words = TWO_REN_WORDS[Math.floor(Math.random() * TWO_REN_WORDS.length)];
-    const pairId = 'p1';
-    state.pairs[pairId] = { tapped: 0 };
+    pairConfigs.forEach((pc, idx) => {
+      const words = TWO_REN_WORDS[(Math.floor(Math.random() * TWO_REN_WORDS.length) + idx) % TWO_REN_WORDS.length];
+      const pairT = -0.02 + pc.col * colStep;
+      state.pairs[pc.id] = { tapped: 0 };
 
-    const container = document.createElement('div');
-    container.className = 'pair-container';
-    createFanNode({ side:pairSide, worldT: pairT, yPct: pairRow, is2F:false, u:{ id:'pair', label: words[0], singOk:true, buddyOk:true }, isWrong:false, penColor:selectedColor, type:'pair', pairId, parent: container });
-    createFanNode({ side:pairSide, worldT: pairT, yPct: pairRow, is2F:false, u:{ id:'pair', label: words[1], singOk:true, buddyOk:true }, isWrong:false, penColor:selectedColor, type:'pair', pairId, parent: container });
-    fanLayer.appendChild(container);
-    state.pairEls.push({ side: pairSide, worldT: pairT, yPct: pairRow, el: container });
+      const container = document.createElement('div');
+      container.className = 'pair-container';
+      createFanNode({ side: pc.side, worldT: pairT, yPct: pc.row, is2F:false, u:{ id:'pair', label: words[0], singOk:true, buddyOk:true }, isWrong:false, penColor:selectedColor, type:'pair', pairId: pc.id, parent: container });
+      createFanNode({ side: pc.side, worldT: pairT, yPct: pc.row, is2F:false, u:{ id:'pair', label: words[1], singOk:true, buddyOk:true }, isWrong:false, penColor:selectedColor, type:'pair', pairId: pc.id, parent: container });
+      fanLayer.appendChild(container);
+      state.pairEls.push({ side: pc.side, worldT: pairT, yPct: pc.row, el: container });
+    });
   }
 
   function createFanNode(cfg) {
@@ -1965,16 +2034,10 @@
            <div class="hand-penlight" style="background:${cfg.penColor.hex}; box-shadow:0 0 10px ${cfg.penColor.hex};"></div>
          </div>`;
 
-    el.innerHTML = `
-      <div class="fan-wrap">
-        ${propsHtml}
-        ${buildFanSvg(variant, cfg.penColor.hex, false, cfg.type==='bonus')}
-      </div>
-    `;
-
+    el.innerHTML = `<div class="fan-wrap">${propsHtml}${buildFanSvg(variant, cfg.penColor.hex, false, cfg.type==='bonus')}</div>`;
     const fanObj = { ...cfg, variant, done:false, extraTaps:0, proposeDone:false, visible:false, el };
     el.addEventListener('pointerdown', (e) => { e.stopPropagation(); onFanTap(fanObj); });
-    if (cfg.parent) { cfg.parent.appendChild(el); }
+    if (cfg.parent) cfg.parent.appendChild(el);
     else { fanLayer.appendChild(el); state.fans.push(fanObj); }
     return fanObj;
   }
@@ -1989,57 +2052,50 @@
   function updateFanPositions() {
     const w = domeViewport.clientWidth || 400;
     const h = domeViewport.clientHeight || 400;
-    const span = 0.28;
-    const limit = 0.64;
-    const pairLimit = 0.68;
-
+    const span = 0.28, limit = 0.64, pairLimit = 0.68;
     const byRow = new Map();
     for (const f of state.fans) {
       if (f.side !== state.side) { f.el.style.display = 'none'; f.visible = false; continue; }
-      const rel = (f.type === 'call' || f.type === 'bonus')
-        ? (f.worldT - state.progress) / span
-        : wrappedRel(f.worldT, state.progress, span);
-      if (rel < -limit || rel > limit) { f.el.style.display = 'none'; f.visible = false; continue; }
+      const rel = (f.type === 'call' || f.type === 'bonus') ? (f.worldT - state.progress) / span : wrappedRel(f.worldT, state.progress, span);
+      if (rel < -limit || rel > limit) {
+        f.el.style.display = 'none';
+        f.visible = false;
+        // 画面外に出たファンサ済みの通常ファンは、2周目に流れてこないように未ファンサ状態へリセット
+        if (f.type === 'normal' && f.done && !f.proposeDone) {
+          f.done = false;
+          f.extraTaps = 0;
+          f.el.classList.remove('done', 'wrong-done', 'special-bubble', 'propose-mode');
+          const accentHex = f.isWrong ? f.penColor.hex : selectedColor.hex;
+          f.el.innerHTML = `<div class="fan-wrap"><div class="fan-props-row" style="--prop-accent:${accentHex};"><div class="round-uchiwa"><span>${f.u.label}</span></div><div class="hand-penlight" style="background:${f.penColor.hex}; box-shadow:0 0 10px ${f.penColor.hex};"></div></div>${buildFanSvg(f.variant, f.penColor.hex, false, false)}</div>`;
+        }
+        continue;
+      }
       const sx = Math.round(w * (0.5 + rel));
       const sy = Math.round(h * (f.yPct / 100));
       const depthRatio = Math.max(0, Math.min(1, (f.yPct - 25) / 67));
-      const scale = f.side === 'stand'
-        ? (0.76 + depthRatio * 0.34)
-        : (0.74 + depthRatio * 0.38);
+      const scale = f.side === 'stand' ? (0.76 + depthRatio * 0.34) : (0.74 + depthRatio * 0.38);
       const key = `${f.side}_${Math.round(f.yPct)}`;
       if (!byRow.has(key)) byRow.set(key, []);
       byRow.get(key).push({ f, sx, sy, scale, rel });
     }
-
     for (const [, items] of byRow.entries()) {
       items.sort((a, b) => a.sx - b.sx);
       let lastX = -999;
       for (const item of items) {
-        const minGap = 24 * item.scale;
-        if (item.sx - lastX < minGap && item.f.type === 'normal') {
-          item.f.el.style.display = 'none';
-          item.f.visible = false;
-          continue;
-        }
+        if (item.sx - lastX < 24 * item.scale && item.f.type === 'normal') { item.f.el.style.display = 'none'; item.f.visible = false; continue; }
         lastX = item.sx;
-        item.f.el.style.display = 'flex';
-        item.f.el.style.opacity = '1';
-        item.f.visible = true;
-        item.f.el.style.left = `${item.sx}px`;
-        item.f.el.style.top = `${item.sy}px`;
+        item.f.el.style.display = 'flex'; item.f.el.style.opacity = '1'; item.f.visible = true;
+        item.f.el.style.left = `${item.sx}px`; item.f.el.style.top = `${item.sy}px`;
         item.f.el.style.zIndex = Math.round(item.f.yPct * 10) + (item.f.type === 'bonus' || item.f.type === 'call' ? 500 : 0);
         item.f.el.style.transform = `translate(-50%, -100%) scale(${item.scale.toFixed(2)})`;
       }
     }
-
     for (const p of state.pairEls) {
       if (p.side !== state.side) { p.el.style.display = 'none'; continue; }
       const rel = wrappedRel(p.worldT, state.progress, span);
       if (rel < -pairLimit || rel > pairLimit) { p.el.style.display = 'none'; continue; }
-      p.el.style.display = 'flex';
-      p.el.style.opacity = '1';
-      p.el.style.left = `${Math.round(w * (0.5 + rel))}px`;
-      p.el.style.top = `${Math.round(h * (p.yPct / 100))}px`;
+      p.el.style.display = 'flex'; p.el.style.opacity = '1';
+      p.el.style.left = `${Math.round(w * (0.5 + rel))}px`; p.el.style.top = `${Math.round(h * (p.yPct / 100))}px`;
       p.el.style.zIndex = 1200;
     }
   }
@@ -2091,38 +2147,34 @@
     }
 
     if (fan.type === 'normal') {
-      if (state.buddyActive > 0 && !fan.u.buddyOk) {
-        state.score -= 200; state.combo = 0; updateAmbientSparkles(0, state.sabiActive);
-        return;
-      }
-      if (state.singing > 0 && !fan.u.singOk) {
-        state.score -= 150; state.combo = 0; updateAmbientSparkles(0, state.sabiActive);
-        floatText('歌唱ミス！', cx, cy, '#ff5c77'); return;
-      }
+      if (state.buddyActive > 0 && !fan.u.buddyOk) { state.score -= 200; state.combo = 0; updateAmbientSparkles(0, state.sabiActive); return; }
+      if (state.singing > 0 && !fan.u.singOk) { state.score -= 150; state.combo = 0; updateAmbientSparkles(0, state.sabiActive); floatText('歌唱ミス！', cx, cy, '#ff5c77'); return; }
     }
 
     if (fan.isWrong) {
+      const labelTxt = fan.isCoropen ? 'コロペン' : '他担でした';
+      const floatTxt = fan.isCoropen ? 'コロペン誤爆！' : '他担に誤爆！';
       fan.done = true; el.classList.add('wrong-done', 'special-bubble');
-      el.innerHTML = `<div class="fan-wrap"><div class="uchiwa-sign">他担でした</div>${buildFanSvg(fan.variant, fan.penColor.hex, false, false)}</div>`;
-      state.score -= 400; state.combo = 0; updateAmbientSparkles(0, state.sabiActive); state.stats.wrongFan++;
-      floatText('他担に誤爆！', cx, cy, '#ff5c77'); return;
+      el.innerHTML = `<div class="fan-wrap">${buildFanSvg(fan.variant, fan.penColor.hex, false, false)}<div class="uchiwa-sign" style="margin-top:-6px; margin-bottom:0; pointer-events:none; opacity:0.92;">${labelTxt}</div></div>`;
+      const pen = (state.festivalActive > 0) ? 180 : 360;
+      state.score -= pen; state.combo = 0; updateAmbientSparkles(0, state.sabiActive); state.stats.wrongFan++;
+      if (fan.isCoropen) state.stats.coropenOk++;
+      floatText(floatTxt, cx, cy, '#ff5c77'); return;
     }
 
     fan.done = true; el.classList.add('done', 'special-bubble'); el.classList.remove('bonus', 'pair-glow', 'call-mine');
-    el.querySelector('.fan-wrap').innerHTML = `
-      ${buildFanSvg(fan.variant, fan.penColor.hex, true, false)}
-      <div class="uchiwa-sign" style="margin-top:-6px; margin-bottom:0; pointer-events:none; opacity:0.92;">キャーッ!</div>
-    `;
+    el.querySelector('.fan-wrap').innerHTML = `${buildFanSvg(fan.variant, fan.penColor.hex, true, false)}<div class="uchiwa-sign" style="margin-top:-6px; margin-bottom:0; pointer-events:none; opacity:0.92;">キャーッ!</div>`;
 
     state.combo++;
     comboPop(state.combo, cx, cy);
     updateAmbientSparkles(state.combo, state.sabiActive || state.festivalActive > 0);
 
-    const mult = Math.min(1.35, 1 + state.combo * 0.03);
-    const sabiMult = state.sabiActive ? 1.6 : 1.0;
-    const festivalMult = state.festivalActive > 0 ? 1.3 : 1.0;
-    let basePts = fan.type === 'bonus' ? 550 : (fan.type === 'call' ? 380 : (fan.is2F ? 290 : 115));
-    let pts = Math.round(basePts * mult * sabiMult * festivalMult);
+    const mult = Math.min(1.65, 1 + state.combo * 0.045);
+    const sabiMult = state.sabiActive ? 1.85 : 1.0;
+    const festivalMult = state.festivalActive > 0 ? 1.65 : 1.0;
+    const sniperBonus = (fan.type === 'bonus' || fan.type === 'call' || fan.type === 'pair') ? 1.25 : 1.0;
+    const basePts = fan.type === 'bonus' ? 620 : (fan.type === 'call' ? 440 : (fan.is2F ? 330 : 130));
+    let pts = Math.round(basePts * mult * sabiMult * festivalMult * sniperBonus);
     let msg = `+${pts}`;
     let isBig = false;
 
@@ -2130,9 +2182,15 @@
       pts += 150; isBig = true; msg = `仲良しウインク!! +${pts}`;
       spawnDanmaku('肩組みウインク最強すぎる!!'); spawnSparkleShower(24, true);
     } else if (fan.type === 'bonus') {
-      state.stats.bonusOk++; isBig = true; msg = '双眼鏡ボーナス!';
-      addFever(34);
-      spawnDanmaku('2階まで見えてる!! 泣いた'); spawnSparkleShower(28, true);
+      isBig = true;
+      if (fan.u && fan.u.id === 'ninchi') {
+        state.stats.ninchiOk = (state.stats.ninchiOk || 0) + 1;
+        msg = 'いつもありがとう';
+      } else {
+        state.stats.bonusOk++;
+        msg = '双眼鏡ボーナス!';
+      }
+      addFever(44); spawnDanmaku('2階まで見えてる!! 泣いた'); spawnSparkleShower(28, true);
     } else if (fan.type === 'call') {
       state.activeCallFan = null; callAlert.style.display = 'none';
       badgeArena.style.display = 'none'; badgeStand.style.display = 'none';
@@ -2140,68 +2198,85 @@
       spawnDanmaku(`${selectedColor.name}くん振り向いたあああ!!`); spawnSparkleShower(24, true);
     } else if (fan.type === 'pair') {
       const p = state.pairs[fan.pairId]; p.tapped++;
-      addFever(28);
+      addFever(36);
       if (p.tapped >= 2) {
         pts += Math.round(450 * sabiMult * (state.festivalActive > 0 ? 1.3 : 1.0)); isBig = true; state.stats.pairOk++;
-        msg = '2連うちわ回収!!';
-        spawnDanmaku('同担連番最高！'); spawnSparkleShower(32, true);
-      } else { msg = `2連 1枚目! +${pts}`; }
+        msg = '2連うちわ回収!!'; spawnDanmaku('同担連番最高！'); spawnSparkleShower(32, true);
+      } else msg = `2連 1枚目! +${pts}`;
     } else {
       if (fan.is2F) isBig = true;
       msg = `+${pts}` + (state.sabiActive ? ' (SABI!)' : ` (${state.combo}連!)`);
       spawnDanmaku(); spawnSparkleShower(fan.is2F || state.sabiActive ? 16 : 9, fan.is2F || state.sabiActive);
     }
 
+    // 音ハメ判定（拍の前後 95ms 以内）
+    const beatDiff = Math.abs(performance.now() - lastBeatAt);
+    const isOnBeat = lastBeatAt > 0 && (beatDiff <= 95 || Math.abs(beatDiff - 348) <= 95);
+    if (isOnBeat) {
+      pts = Math.round(pts * 1.3);
+      isBig = true;
+      sfx.onBeat();
+      const ring = document.createElement('div');
+      ring.className = 'beat-ring';
+      ring.style.left = cx + 'px';
+      ring.style.top = cy + 'px';
+      domeViewport.appendChild(ring);
+      setTimeout(() => ring.remove(), 440);
+      floatText('♪音ハメ!!', cx, cy - 34, '#74c0fc');
+    }
+
     state.score += Math.round(pts * 0.68);
     state.stats.ok++;
-    addFever(5);
-    if (fan.u && fan.u.id) { state.fansaCounts[fan.u.id] = (state.fansaCounts[fan.u.id] || 0) + 1; }
+    addFever(9);
+    if (fan.u && fan.u.id) state.fansaCounts[fan.u.id] = (state.fansaCounts[fan.u.id] || 0) + 1;
     spawnBurst(cx, cy);
 
-    if (state.lastSide === fan.side) {
+    const prevSide = state.lastSide;
+    const prevBalance = state.balance;
+    if (prevSide === fan.side) {
       state.sameSideStreak = (state.sameSideStreak || 0) + 1;
     } else {
-      if ((state.sameSideStreak || 0) >= 5) {
+      // 不満ゲージが ±2〜3 の間に反対側へファンサできたらご褒美
+      if ((prevSide === 'stand' && prevBalance <= -2) || (prevSide === 'arena' && prevBalance >= 2)) {
+        state.score += 250;
+        addFever(12);
+        floatText('気配り神対応！ +250', domeViewport.clientWidth / 2, domeViewport.clientHeight * 0.32, '#38d9a9');
+      } else if ((state.sameSideStreak || 0) >= 5) {
         state.score += 180;
-        floatText('切り替え逆転ボーナス +180!', domeViewport.clientWidth/2, domeViewport.clientHeight * 0.32, '#38d9a9');
+        floatText('切り替え逆転ボーナス +180!', domeViewport.clientWidth / 2, domeViewport.clientHeight * 0.32, '#38d9a9');
       }
       state.lastSide = fan.side;
       state.sameSideStreak = 1;
     }
-    if ((state.sameSideStreak || 0) >= 5) {
-      state.callTimer = Math.min(state.callTimer, 1.2);
-    }
+
     if (fan.side === 'stand') {
       state.stats.standOk++; state.balance -= 1;
-      if (state.balance <= -5) { state.balance = 0; state.score -= 300; floatText('アリーナ側も見てあげて -300', domeViewport.clientWidth/2, domeViewport.clientHeight - 70, '#ff5c77'); }
+      if (state.balance <= -4) { state.balance = 0; state.score -= 550; floatText('アリーナ側も見てあげて -550', domeViewport.clientWidth/2, domeViewport.clientHeight - 70, '#ff5c77'); }
     } else {
       state.stats.arenaOk++; state.balance += 1;
-      if (state.balance >= 5) { state.balance = 0; state.score -= 300; floatText('スタンド側も見てあげて -300', domeViewport.clientWidth/2, domeViewport.clientHeight - 70, '#ff922b'); }
+      if (state.balance >= 4) { state.balance = 0; state.score -= 550; floatText('スタンド側も見てあげて -550', domeViewport.clientWidth/2, domeViewport.clientHeight - 70, '#ff922b'); }
     }
     updateBalanceUI();
 
-    if (isBig) { sfx.bigHit(state.combo); if (fan.type === 'bonus' || fan.type === 'pair' || fan.type === 'call') triggerShake(); } else { sfx.sparkle(state.combo); }
+    if (isBig) { sfx.bigHit(state.combo); if (fan.type === 'bonus' || fan.type === 'pair' || fan.type === 'call') triggerShake(); } else sfx.sparkle(state.combo);
     if (fan.type !== 'normal') floatText(msg, cx, cy - 18, '#ffd43b');
   }
 
   function setSide(newSide) {
-    if (!state.running || state.side === newSide) return;
+    if (!state || !state.running || state.side === newSide) return;
     state.side = newSide; sfx.flip();
     btnArena.classList.toggle('active', newSide === 'arena');
     btnStand.classList.toggle('active', newSide === 'stand');
-    
     if (newSide === 'arena') badgeArena.style.display = 'none';
     if (newSide === 'stand') badgeStand.style.display = 'none';
     updateFanPositions();
   }
-  btnArena.onclick = () => setSide('arena');
-  btnStand.onclick = () => setSide('stand');
 
   function triggerNameCall() {
     const opp = state.side === 'stand' ? 'arena' : 'stand';
     let callName = `${selectedColor.name}くーん！`, uchiwaLabel = `${selectedColor.name}くん`;
     if (selectedColor.name === 'オレンジ' && Math.random() < 0.4) { callName = '橙ちゃーん！'; uchiwaLabel = '橙ちゃん'; }
-     callAlert.style.display = 'block'; callAlert.textContent = callName;
+    callAlert.style.display = 'block'; callAlert.textContent = callName;
     if (opp === 'arena') badgeArena.style.display = 'block'; else badgeStand.style.display = 'block';
     const fanObj = createFanNode({
       side: opp, worldT: Math.min(0.95, state.progress + 0.04),
@@ -2216,72 +2291,78 @@
   }
 
   function startGame() {
+    if (loopId) { cancelAnimationFrame(loopId); loopId = null; }
     try { stopResultSparkles(); } catch(e) {}
     try { setModalOpen(null, false); } catch(e) {}
     try { ensureAudio(); } catch(e) {}
     state = {
       running: true, duration: 30.0, timeLeft: 30.0, progress: 0, side: 'stand',
       score: 0, combo: 0, balance: 0, singing: 0, buddyActive: 0, buddyOffered: false,
-      sabiWarned: false, sabiActive: false, fever: 0, festivalActive: 0, festivalTriggered: false, camTimer: 0, callTimer: 4.5, callSeq: 0,
-      activeCallFan: null, eventCooldown: 3.4, proposeUsed: false, scrollOffset: 0, lastSide: 'stand', sameSideStreak: 0, encoreAnnounced: false, fans: [], pairEls: [], pairs: {},
+      sabiWarned: false, sabiActive: false, fever: 0, festivalActive: 0, festivalTriggered: false,
+      camTimer: 0, callTimer: 4.5, callSeq: 0, activeCallFan: null, eventCooldown: 3.4,
+      proposeUsed: false, scrollOffset: 0, curSpeedBoost: 1.0, lastSide: 'stand', sameSideStreak: 0,
+      encoreAnnounced: false, encoreActive: false, encoreUsed: false, fans: [], pairEls: [], pairs: {},
       fansaCounts: { heart:0, kiss:0, point:0, bang:0 },
-      stats: { ok:0, arenaOk:0, standOk:0, pairOk:0, callOk:0, bonusOk:0, wrongFan:0, camOk:0, buddyOk:0, proposeOk:0 }
+      stats: { ok:0, arenaOk:0, standOk:0, pairOk:0, callOk:0, bonusOk:0, ninchiOk:0, wrongFan:0, coropenOk:0, camOk:0, buddyOk:0, proposeOk:0 }
     };
     ambientSparkleLayer.innerHTML = ''; confettiLayer.innerHTML = ''; danmakuLayer.innerHTML = '';
     ringOverlay.style.display = 'none'; callAlert.style.display = 'none';
     badgeArena.style.display = 'none'; badgeStand.style.display = 'none';
     idleBarPill.style.display = 'none'; festivalBarPill.style.display = 'none'; sabiBarPill.style.display = 'none';
     singBarPill.style.display = 'none'; buddyBarPill.style.display = 'none';
-    camBtnBottom.style.display = 'none'; buddyPrompt.style.display = 'none'; if (camAppealOverlay) camAppealOverlay.style.display = 'none';
+    camBtnBottom.style.display = 'none'; buddyPrompt.style.display = 'none';
+    const camAppealOverlay = document.getElementById('camAppealOverlay');
+    if (camAppealOverlay) camAppealOverlay.style.display = 'none';
     btnArena.classList.remove('active'); btnStand.classList.add('active');
-     updateBalanceUI(); updateFeverUI();
+    updateBalanceUI(); updateFeverUI();
     showScreen('game');
+    if (screens.game) screens.game.classList.add('active');
     const vpW = domeViewport.clientWidth || (appEl ? appEl.clientWidth : 420) || 420;
     const vpH = domeViewport.clientHeight || 460;
     domeCanvas.width = vpW; domeCanvas.height = vpH;
-    try { buildFloatFans(); } catch (e) { console.error('buildFloatFans error:', e); }
-    try { startBgm(); } catch (e) { console.error('startBgm error:', e); }
-    if (loopId) cancelAnimationFrame(loopId);
+    buildFloatFans();
+    startBgm();
     lastTime = performance.now();
     loopId = requestAnimationFrame(gameLoop);
   }
 
-  document.getElementById('buddyYes').onclick = () => {
-    buddyPrompt.style.display = 'none';
-    if (!state.running) return;
-    state.buddyActive = 4.0; state.score += 450; state.balance = 0; updateBalanceUI(); state.stats.buddyOk++;
-    sfx.buddy();
-    setTimeout(() => {
-      beep(2093.0, 0.14, 'sine', 0.06);
-      beep(2637.02, 0.22, 'sine', 0.06);
-    }, 210);
-    triggerShake(); spawnSparkleShower(28, true);
-    floatText('仲良しアピール +450 & 不満リセット!', domeViewport.clientWidth/2, domeViewport.clientHeight/2, '#f783ac');
-  };
-  const buddyNoEl = document.getElementById('buddyNo'); if (buddyNoEl) buddyNoEl.onclick = () => { buddyPrompt.style.display = 'none'; };
-
-  const camAppealOverlay = document.getElementById('camAppealOverlay');
-  const camAppealBtn = document.getElementById('camAppealBtn');
-  function triggerCamAppeal() {
-    if (camAppealOverlay) camAppealOverlay.style.display = 'none';
-    if (camBtnBottom) camBtnBottom.style.display = 'none';
-    state.camTimer = 0;
-    state.score += state.sabiActive ? 450 : 240; state.stats.camOk++;
-    sfx.cam(); spawnSparkleShower(22, true);
-    floatText(`カメラアピール +${state.sabiActive ? 450 : 240}!`, domeViewport.clientWidth/2, domeViewport.clientHeight/2 - 20, '#ffd43b');
-  }
-  if (camBtnBottom) camBtnBottom.onclick = triggerCamAppeal;
-  if (camAppealBtn) camAppealBtn.onclick = triggerCamAppeal;
-
   function gameLoop(now) {
-    if (!state.running) return;
-    const dt = Math.min(0.05, (now - lastTime) / 1000); lastTime = now;
-    state.timeLeft -= dt; state.progress = Math.min(1, 1 - state.timeLeft / state.duration);
+    if (!state || !state.running) return;
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+    lastTime = now;
+    state.timeLeft -= dt;
+    state.progress = Math.min(1, 1 - state.timeLeft / state.duration);
     if (state.timeLeft <= 0) {
-      state.timeLeft = 0;
-      if (timerVal) timerVal.textContent = '0.0';
-      finishGame();
-      return;
+      const st = state.stats;
+      const canEncore = !state.encoreUsed
+        && st.arenaOk >= 1
+        && st.standOk >= 1
+        && st.pairOk >= 1
+        && st.bonusOk >= 1
+        && (st.ninchiOk || 0) >= 1
+        && st.callOk >= 1;
+
+      if (canEncore) {
+        state.encoreUsed = true;
+        state.encoreActive = true;
+        state.timeLeft = 10.0;
+        state.sabiActive = true;
+        state.festivalActive = 10.0;
+        state.singing = 0;
+        sfx.festival();
+        triggerShake();
+        domeViewport.classList.add('mode-encore');
+        spawnSparkleShower(55, true);
+        spawnDanmaku('アンコールありがとうおおお!!');
+        floatText('アンコール突入！ +10s', domeViewport.clientWidth / 2, domeViewport.clientHeight * 0.34, '#ff6b9d');
+      } else {
+        state.timeLeft = 0;
+        const tv0 = document.getElementById('timerVal');
+        if (tv0) tv0.textContent = '0.0';
+        domeViewport.classList.remove('mode-encore');
+        finishGame();
+        return;
+      }
     }
 
     if (!state.sabiWarned && state.timeLeft <= 12.5) {
@@ -2297,34 +2378,15 @@
 
     const w = domeCanvas.width = domeViewport.clientWidth || 420;
     const h = domeCanvas.height = domeViewport.clientHeight || 420;
-    const speedBoost = (state.sabiActive ? 1.28 : 1.0)
-      * (state.festivalActive > 0 ? 1.18 : 1.0)
-      * (state.combo >= 10 ? 1.10 : 1.0);
-    state.scrollOffset = (state.scrollOffset || 0) + dt * 0.045 * speedBoost;
+    const targetSpeedBoost = (state.sabiActive ? 1.38 : 1.0) * (state.festivalActive > 0 ? 1.32 : 1.0) * (state.combo >= 10 ? 1.15 : 1.0);
+    state.curSpeedBoost = (state.curSpeedBoost || 1.0) + (targetSpeedBoost - (state.curSpeedBoost || 1.0)) * Math.min(1, dt * 2.5);
+    state.scrollOffset = (state.scrollOffset || 0) + dt * 0.045 * state.curSpeedBoost;
     const bgProgress = Math.min(1, state.progress * 0.65 + (state.scrollOffset % 1) * 0.35);
     renderCrowdBackground(w, h, state.side, bgProgress);
     updateFanPositions();
 
-    // Side-bias reverse chance (friendly, non-punishing wording)
-    const biasChip = document.getElementById('biasNoticeChip');
-    const streak = state.sameSideStreak || 0;
-    if (biasChip) {
-      if (streak >= 5) {
-        biasChip.style.display = 'block';
-        biasChip.textContent = state.side === 'stand' ? 'アリーナ側が注目チャンス！' : 'スタンド側が注目チャンス！';
-      } else {
-        biasChip.style.display = 'none';
-      }
-    }
-
-    // Last 3s Encore fireworks (miss penalties remain active per user request)
-    if (state.timeLeft <= 3.0) {
-      if (!state.encoreAnnounced) {
-        state.encoreAnnounced = true;
-        floatText('アンコール花火！', w / 2, h * 0.28, '#ffd43b');
-      }
-      if (Math.random() < 0.35) spawnSparkleShower(8, true);
-    }
+    const isNukiWindow = state.timeLeft <= 2.5;
+    if (isNukiWindow && Math.random() < 0.35) spawnSparkleShower(8, true);
 
     const pctLeft = Math.max(0, Math.min(100, (state.timeLeft / state.duration) * 100));
     const tgFill = document.getElementById('timeGaugeFill');
@@ -2335,12 +2397,7 @@
 
     if (state.singing > 0) {
       state.singing -= dt;
-      if (state.singing <= 0) {
-        state.singing = 0;
-        state.camTimer = 0;
-        if (camBtnBottom) camBtnBottom.style.display = 'none';
-        if (camAppealOverlay) camAppealOverlay.style.display = 'none';
-      }
+      if (state.singing <= 0) state.singing = 0;
     }
     if (state.buddyActive > 0) state.buddyActive -= dt;
     if (state.camTimer > 0) {
@@ -2348,7 +2405,8 @@
       if (state.camTimer <= 0) {
         state.camTimer = 0;
         if (camBtnBottom) camBtnBottom.style.display = 'none';
-        if (camAppealOverlay) camAppealOverlay.style.display = 'none';
+        const cao = document.getElementById('camAppealOverlay');
+        if (cao) cao.style.display = 'none';
       }
     }
     if (state.timeLeft <= 8.0 && state.singing > 0) state.singing = 0;
@@ -2365,9 +2423,10 @@
     state.eventCooldown -= dt;
     if (state.eventCooldown <= 0 && state.singing <= 0 && state.buddyActive <= 0 && buddyPrompt.style.display !== 'flex' && state.timeLeft > 10.0) {
       state.singing = 2.4; state.eventCooldown = 5.8;
+      const cao = document.getElementById('camAppealOverlay');
       if (state.camTimer <= 0 && buddyPrompt.style.display !== 'flex' && Math.random() < 0.5) {
         state.camTimer = Math.min(2.4, state.singing);
-        if (camAppealOverlay) camAppealOverlay.style.display = 'flex';
+        if (cao) cao.style.display = 'flex';
       }
     }
 
@@ -2380,7 +2439,8 @@
     const isBuddy = state.buddyActive > 0, isSing = state.singing > 0 && !isBuddy, isCam = state.camTimer > 0, isSabi = state.sabiActive;
     domeViewport.classList.toggle('mode-buddy', isBuddy);
     domeViewport.classList.toggle('mode-singing', isSing);
-    domeViewport.classList.toggle('mode-sabi', isSabi);
+    domeViewport.classList.toggle('mode-sabi', isSabi && !isNukiWindow);
+    domeViewport.classList.toggle('mode-nuki', isNukiWindow);
     domeViewport.classList.toggle('mode-festival', isFestival && !isBuddy && !isSing);
     fanLayer.style.filter = isFestival ? 'drop-shadow(0 0 8px rgba(255,212,59,0.55))' : 'none';
 
@@ -2390,8 +2450,8 @@
     singBarPill.style.display = isSing ? 'block' : 'none';
     buddyBarPill.style.display = isBuddy ? 'block' : 'none';
 
-    if (timerVal) timerVal.textContent = state.timeLeft.toFixed(1);
-    if (timerVal) timerVal.classList.toggle('urgent', state.timeLeft < 5);
+    const tv = document.getElementById('timerVal');
+    if (tv) { tv.textContent = state.timeLeft.toFixed(1); tv.classList.toggle('urgent', state.timeLeft < 5); }
     scoreVal.textContent = state.score; comboVal.textContent = state.combo;
     loopId = requestAnimationFrame(gameLoop);
   }
@@ -2400,25 +2460,24 @@
     if (!state || !state.running) return;
     state.running = false;
     stopBgm();
-    if (loopId) cancelAnimationFrame(loopId);
+    if (loopId) { cancelAnimationFrame(loopId); loopId = null; }
     sfx.goal();
-
     showScreen('result');
 
     const s = Number(state.score) || 0;
     const prevScore = getLastScore();
     setLastScore(s);
 
-    /* A〜S中心・SS噛み合い・SSS神回に調整 */
-    let rank = 'D';
-    if (s >= 9800) rank = 'SSS';
-    else if (s >= 7600) rank = 'SS';
-    else if (s >= 5000) rank = 'S';
-    else if (s >= 2800) rank = 'A';
-    else if (s >= 1400) rank = 'B';
-    else if (s >= 1) rank = 'C';
+    const stats = state.stats || { ok:0, arenaOk:0, standOk:0, pairOk:0, callOk:0, bonusOk:0, wrongFan:0, coropenOk:0, camOk:0, buddyOk:0, proposeOk:0 };
+    const effectiveScore = Math.max(0, s);
 
-    const stats = state.stats || { ok:0, arenaOk:0, standOk:0, pairOk:0, callOk:0, bonusOk:0, wrongFan:0, camOk:0, buddyOk:0, proposeOk:0 };
+    let rank = 'D';
+    if (effectiveScore >= 11200) rank = 'SSS';
+    else if (effectiveScore >= 8200) rank = 'SS';
+    else if (effectiveScore >= 5400) rank = 'S';
+    else if (effectiveScore >= 3200) rank = 'A';
+    else if (effectiveScore >= 1600) rank = 'B';
+    else if (effectiveScore >= 1) rank = 'C';
     const isHighRank = (rank === 'SSS' || rank === 'SS' || rank === 'S');
 
     let title = '『ただの移動・お散歩アイドル』';
@@ -2431,6 +2490,10 @@
     else if (rank === 'B') title = '『まだまだこれから！成長中アイドル』';
     else if (rank === 'C') title = '『省エネ運転・マイペースアイドル』';
 
+    const isNoMiss = (stats.ok >= 10 && stats.wrongFan === 0 && (stats.coropenOk || 0) === 0);
+    if (isNoMiss && isHighRank) {
+      title = '『完全無欠・ノーミス伝説アイドル』';
+    }
     saveRanking(`${selectedColor.name}くん`, s, title);
 
     let quoteHtml = '';
@@ -2440,14 +2503,16 @@
       quoteHtml = `本日の${selectedColor.name}くん、一度もファンサせず通り過ぎていきました…。`;
     } else {
       let stylePhrase = '視界狭め';
-      if (s >= 9800) stylePhrase = '最強ファンサマシーン';
-      else if (s >= 7600) stylePhrase = '今日も天才';
-      else if (s >= 5000) stylePhrase = 'キラキラ笑顔';
+      if (effectiveScore >= 11200) stylePhrase = '最強ファンサマシーン';
+      else if (effectiveScore >= 8200) stylePhrase = '今日も天才';
+      else if (effectiveScore >= 5400) stylePhrase = 'キラキラ笑顔';
       else if (s >= 2800) stylePhrase = '元気いっぱい';
       else if (s >= 1400) stylePhrase = 'ちょっとお疲れ';
       quoteHtml = `本日の${selectedColor.name}くん、${stylePhrase}でファンサ<span class="q-num">${stats.ok}回</span>！`;
     }
 
+    const repoCardEl = document.querySelector('.repo-card');
+    if (repoCardEl) repoCardEl.classList.toggle('perfect-card', isNoMiss);
     const badgeEl = document.getElementById('resColorBadge');
     if (badgeEl) badgeEl.textContent = `終演後ライブレポ・メンカラ：${selectedColor.name}`;
     const rankEl = document.getElementById('resRank');
@@ -2464,15 +2529,15 @@
     const diffHtml = `<span class="prev-diff ${cls}">(前回 ${basePrev} / ${sign}${diff})</span>`;
 
     const statsEl = document.getElementById('resStats');
-    if (statsEl) {
-      statsEl.innerHTML = `
-        <div>最終スコア</div><div class="val"><span id="resScoreCount">0 pt</span>${diffHtml}</div>
-        <div class="stats-sub-row">
-          <span>アリーナへのファンサ<b>${stats.arenaOk}回</b></span>
-          <span>スタンドへのファンサ<b>${stats.standOk}回</b></span>
-        </div>
-      `;
-    }
+    if (statsEl) statsEl.innerHTML = `<span>最終スコア</span><span class="val"><span id="resScoreCount">0 pt</span>${diffHtml}</span>`;
+
+    const existingSub = document.getElementById('resSubCounts');
+    if (existingSub) existingSub.remove();
+    const subDiv = document.createElement('div');
+    subDiv.id = 'resSubCounts';
+    subDiv.className = 'stats-sub-row';
+    subDiv.innerHTML = `<span>アリーナへのファンサ<b>${stats.arenaOk}回</b></span><span>スタンドへのファンサ<b>${stats.standOk}回</b></span>`;
+    if (quoteEl && quoteEl.parentNode) quoteEl.parentNode.insertBefore(subDiv, quoteEl.nextSibling);
 
     const fc = state.fansaCounts || { heart:0, kiss:0, point:0, bang:0 };
     const keys = ['heart', 'kiss', 'point', 'bang'];
@@ -2480,10 +2545,8 @@
     const maxVal = Math.max(...vals);
     const topTags = [];
     if (maxVal > 0) {
-      const allSame = vals.every(v => v === maxVal);
-      if (allSame) {
-        topTags.push({ label: '#天才ファンサ職人', cls: 'gold' });
-      } else {
+      if (vals.every(v => v === maxVal)) topTags.push({ label: '#天才ファンサ職人', cls: 'gold' });
+      else {
         if (fc.heart === maxVal) topTags.push({ label: '#天才ハートキラー', cls: 'gold' });
         if (fc.kiss  === maxVal) topTags.push({ label: '#キュートなキス顔', cls: 'gold' });
         if (fc.point === maxVal) topTags.push({ label: '#見つける天才', cls: 'gold' });
@@ -2493,23 +2556,57 @@
 
     const tagDefs = [
       ...topTags,
-      { count: stats.callOk,    label: '#名前呼び対応',     cls: '' },
-      { count: stats.pairOk,    label: '#同担連番',         cls: '' },
-      { count: stats.bonusOk,   label: '#双眼鏡見えてる？', cls: '' },
-      { count: stats.camOk,     label: '#カメラ目線',       cls: '' },
-      { count: stats.buddyOk,   label: '#メンバー絡み',     cls: '' },
-      { count: stats.proposeOk, label: '#プロポーズ成功',   cls: 'gold' },
-      { count: stats.wrongFan,  label: '#他担狩り',         cls: 'danger' },
+      { count: stats.callOk, label: '#名前呼び対応', cls: '' },
+      { count: stats.pairOk, label: '#同担連番', cls: '' },
+      { count: stats.bonusOk, label: '#双眼鏡見えてる？', cls: '' },
+      { count: stats.camOk, label: '#カメラ目線', cls: '' },
+      { count: stats.buddyOk, label: '#メンバー絡み', cls: '' },
+      { count: stats.proposeOk, label: '#プロポーズ成功', cls: 'gold' },
+      { count: isNoMiss ? 1 : 0, label: '#ノーミス完走', cls: 'perfect' },
+      { count: stats.wrongFan, label: '#他担狩り', cls: 'danger' },
+      { count: stats.coropenOk, label: '#コロペン最悪', cls: 'danger' }
     ];
     const topLabels = new Set(topTags.map(t => t.label));
     const earnedTags = tagDefs.filter(t => topLabels.has(t.label) || t.count >= 1);
     saveDexTags(earnedTags.map(t => t.label));
 
     const tagsEl = document.getElementById('resTags');
-    if (tagsEl) {
-      tagsEl.innerHTML = earnedTags
-        .map(t => `<span class="result-tag ${t.cls}">${t.label}</span>`)
-        .join('');
+    if (tagsEl) tagsEl.innerHTML = earnedTags.map(t => `<span class="result-tag ${t.cls}">${t.label}</span>`).join('');
+
+    const existingHint = document.getElementById('resEncoreHint');
+    if (existingHint) existingHint.remove();
+    const hintDiv = document.createElement('div');
+    hintDiv.id = 'resEncoreHint';
+    hintDiv.className = 'encore-hint';
+    if (state.encoreActive) {
+      hintDiv.innerHTML = '<b>★ アンコール達成！</b> 最高のライブだったね！';
+    } else {
+      const missing = [];
+      if (stats.arenaOk < 1) missing.push('アリーナ');
+      if (stats.standOk < 1) missing.push('スタンド');
+      if (stats.pairOk < 1) missing.push('2連');
+      if (stats.bonusOk < 1) missing.push('双眼鏡');
+      if ((stats.ninchiOk || 0) < 1) missing.push('認知');
+      if (stats.callOk < 1) missing.push('名前呼び');
+      hintDiv.textContent = missing.length > 0
+        ? `アンコールまであと：${missing.join(' / ')}`
+        : '';
+    }
+    if (tagsEl && tagsEl.parentNode) tagsEl.parentNode.insertBefore(hintDiv, tagsEl.nextSibling);
+
+    renderNukiCutCanvas({
+      colorHex: selectedColor.hex,
+      rank,
+      bias: stats.standOk > stats.arenaOk * 2 ? 'stand' : (stats.arenaOk > stats.standOk * 2 ? 'arena' : 'even'),
+      proposeOk: stats.proposeOk > 0,
+      wrongFan: stats.wrongFan,
+      ok: stats.ok
+    });
+    if (nukiFlash) {
+      nukiFlash.classList.remove('active');
+      void nukiFlash.offsetWidth;
+      nukiFlash.classList.add('active');
+      setTimeout(() => nukiFlash.classList.remove('active'), 80);
     }
 
     const scoreEl = document.getElementById('resScoreCount');
@@ -2530,15 +2627,731 @@
     }, 32);
   }
 
+  function syncCanvasDpr(canvasEl, fallbackW, fallbackH) {
+    if (!canvasEl) return { w: fallbackW, h: fallbackH };
+    const rect = canvasEl.getBoundingClientRect();
+    const cssW = Math.max(120, Math.round(rect.width || fallbackW));
+    const cssH = Math.max(80, Math.round(rect.height || fallbackH));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const targetW = Math.round(cssW * dpr);
+    const targetH = Math.round(cssH * dpr);
+    if (canvasEl.width !== targetW || canvasEl.height !== targetH) {
+      canvasEl.width = targetW;
+      canvasEl.height = targetH;
+    }
+    const ctx = canvasEl.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { w: cssW, h: cssH, ctx };
+  }
+
+  function drawPrinceIdol(ctx, cx, cy, opts) {
+    const {
+      colorHex,
+      mode = 'wink',
+      phase = 0,
+      scale = 1,
+      showMic = true,
+      fullBody = false,
+      stepOffset = 0
+    } = opts;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(scale, scale);
+
+    const hairCol = blondeHair ? '#facc15' : '#181826';
+    const trimGold = '#fde047';
+    const lining = '#fef3c7';
+    const skin = '#fde4d4';
+    const sway = Math.sin(phase * 2.6) * 4.5;
+    const breath = Math.sin(phase * 3.0) * 1.4;
+
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+    ctx.beginPath();
+    ctx.ellipse(0, 2, fullBody ? 34 : 62, 6.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    const drawCoatHalf = (dir) => {
+      const s = sway * dir * 0.65;
+      ctx.save();
+      ctx.fillStyle = lining;
+      ctx.beginPath();
+      ctx.moveTo(dir * 6, -98 + breath);
+      ctx.quadraticCurveTo(dir * 34 + s, -54, dir * 42 + s, -6);
+      ctx.lineTo(dir * 12 + s * 0.4, -10);
+      ctx.closePath();
+      ctx.fill();
+
+      const g = ctx.createLinearGradient(0, -102, 0, 0);
+      g.addColorStop(0, colorHex);
+      g.addColorStop(1, '#111322');
+      ctx.fillStyle = g;
+      ctx.strokeStyle = trimGold;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(dir * 4, -100 + breath);
+      ctx.quadraticCurveTo(dir * 30 + s, -56, dir * 38 + s, -9);
+      ctx.lineTo(dir * 14 + s * 0.4, -13);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    if (fullBody) {
+      drawCoatHalf(-1);
+      drawCoatHalf(1);
+
+      const stride = Math.sin(phase * 3.0) * 2.2 + stepOffset * 0.4;
+      ctx.strokeStyle = '#0c0f1d';
+      ctx.lineWidth = 8.2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-7, -50 + breath); ctx.lineTo(-8.5 - stride * 0.2, -11);
+      ctx.moveTo(7, -50 + breath);  ctx.lineTo(8.5 + stride * 0.2, -11);
+      ctx.stroke();
+
+      ctx.fillStyle = '#0c0f1d';
+      ctx.strokeStyle = trimGold;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(-14.5 - stride * 0.2, -13, 11.5, 13, 2.5);
+      ctx.roundRect(3.0 + stride * 0.2, -13, 11.5, 13, 2.5);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    const shoulderY = fullBody ? -96 + breath : -42;
+    ctx.fillStyle = skin;
+    ctx.fillRect(-5.5, shoulderY - 12, 11, 15);
+
+    const bodyGrad = ctx.createLinearGradient(0, shoulderY, 0, shoulderY + 54);
+    bodyGrad.addColorStop(0, colorHex);
+    bodyGrad.addColorStop(1, '#151829');
+    ctx.fillStyle = bodyGrad;
+    ctx.strokeStyle = trimGold;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(-22, shoulderY + 2);
+    ctx.lineTo(22, shoulderY + 2);
+    ctx.lineTo(13, shoulderY + 50);
+    ctx.lineTo(-13, shoulderY + 50);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath();
+    ctx.moveTo(-7, shoulderY + 2); ctx.lineTo(7, shoulderY + 2); ctx.lineTo(0, shoulderY + 28);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = trimGold;
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath(); ctx.arc(0, shoulderY + 31 + i * 6.5, 1.6, 0, Math.PI * 2); ctx.fill();
+    }
+
+    const armSwing = Math.sin(phase * 3.0) * 2.0;
+    ctx.strokeStyle = colorHex;
+    ctx.lineWidth = 7.2;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-21, shoulderY + 6);
+    ctx.lineTo(-27, shoulderY + 26 + armSwing);
+    ctx.lineTo(-22, shoulderY + 41 + armSwing);
+    ctx.moveTo(21, shoulderY + 6);
+    ctx.lineTo(28, shoulderY + 24 - armSwing);
+    ctx.lineTo(31, shoulderY + 12 - armSwing);
+    ctx.stroke();
+
+    ctx.fillStyle = skin;
+    ctx.beginPath();
+    ctx.arc(-22, shoulderY + 42 + armSwing, 3.8, 0, Math.PI * 2);
+    ctx.arc(31, shoulderY + 11 - armSwing, 3.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    const headY = shoulderY - 26;
+    ctx.fillStyle = skin;
+    ctx.beginPath();
+    ctx.moveTo(0, headY + 20);
+    ctx.bezierCurveTo(-19, headY + 16, -20, headY - 12, 0, headY - 18);
+    ctx.bezierCurveTo(20, headY - 12, 19, headY + 16, 0, headY + 20);
+    ctx.fill();
+
+    const drawEye = (ex, isWink) => {
+      ctx.strokeStyle = '#141624';
+      ctx.lineCap = 'round';
+      if (isWink) {
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(ex - 4.5, headY + 2);
+        ctx.quadraticCurveTo(ex, headY - 2.5, ex + 4.5, headY + 1.5);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = '#141624';
+        ctx.beginPath(); ctx.ellipse(ex, headY + 2, 3.0, 3.8, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(ex - 1.0, headY + 0.5, 1.25, 0, Math.PI * 2); ctx.fill();
+        ctx.lineWidth = 2.0;
+        ctx.beginPath(); ctx.moveTo(ex - 5, headY - 1.2); ctx.lineTo(ex + 5, headY - 1.8); ctx.stroke();
+      }
+    };
+    drawEye(-8.2, Math.sin(phase * 1.45) > 0.96);
+    drawEye(8.2, mode === 'wink' || mode === 'propose');
+
+    ctx.strokeStyle = '#d6336c';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    if (mode === 'wrong') {
+      ctx.moveTo(-4, headY + 11.5); ctx.lineTo(4, headY + 11);
+    } else {
+      ctx.arc(0, headY + 9.8, 3.8, 0.15 * Math.PI, 0.85 * Math.PI);
+    }
+    ctx.stroke();
+
+    ctx.fillStyle = hairCol;
+    ctx.beginPath();
+    ctx.moveTo(-19.5, headY - 3);
+    ctx.quadraticCurveTo(-20, headY - 25, 0, headY - 26);
+    ctx.quadraticCurveTo(20, headY - 25, 19.5, headY - 3);
+    ctx.lineTo(15, headY - 11);
+    ctx.lineTo(10, headY + 3);
+    ctx.lineTo(4, headY - 9);
+    ctx.lineTo(-2, headY + 5);
+    ctx.lineTo(-9, headY - 8);
+    ctx.lineTo(-15, headY + 2);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = trimGold;
+    ctx.strokeStyle = '#b45309';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(-8, headY - 20);
+    ctx.lineTo(-10, headY - 28);
+    ctx.lineTo(-4, headY - 23.5);
+    ctx.lineTo(0, headY - 31);
+    ctx.lineTo(4, headY - 23.5);
+    ctx.lineTo(10, headY - 28);
+    ctx.lineTo(8, headY - 20);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath(); ctx.arc(0, headY - 25.5, 1.5, 0, Math.PI * 2); ctx.fill();
+
+    if (showMic) {
+      ctx.save();
+      ctx.translate(32, shoulderY + 8 - armSwing);
+      ctx.rotate(-0.28);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(-2, -6, 4, 16);
+      ctx.fillStyle = trimGold;
+      ctx.beginPath(); ctx.arc(0, -9, 4.2, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  // index.html 準拠の横向きビジュアル（自然両手・メンカラ衣装・基本黒髪／同色再タップでメンカラ＋金髪・リザルトカメラ演出）
+  function hexToRgb(hex) {
+    const clean = String(hex || '#c0eb75').replace('#', '').trim();
+    if (clean.length === 3) {
+      return {
+        r: parseInt(clean[0] + clean[0], 16),
+        g: parseInt(clean[1] + clean[1], 16),
+        b: parseInt(clean[2] + clean[2], 16)
+      };
+    }
+    const num = parseInt(clean.padEnd(6, '0').slice(0, 6), 16);
+    return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+  }
+  function mixHex(hexA, hexB, t) {
+    const a = hexToRgb(hexA), b = hexToRgb(hexB);
+    const r = Math.round(a.r + (b.r - a.r) * t);
+    const g = Math.round(a.g + (b.g - a.g) * t);
+    const bl = Math.round(a.b + (b.b - a.b) * t);
+    return '#' + [r, g, bl].map(v => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0')).join('');
+  }
+  function rgbaStr(hex, alpha) {
+    const { r, g, b } = hexToRgb(hex);
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  }
+
+  function drawIndexStyleVisual(ctx, w, h, opts = {}) {
+    const {
+      colorHex = '#dc2626',
+      mode = 'wink',
+      phase = 0,
+      isTitle = false,
+      backView = false,
+      rank = 'A',
+      resultAction = 'none'
+    } = opts;
+
+    const isAwakened = !!blondeHair;
+    const coatMain = colorHex;
+    const trimGold = '#fde047';
+    const hairCol = isAwakened ? '#facc15' : '#1e1b2e';
+    const hairHi = isAwakened ? '#fef08a' : '#3b3654';
+
+    ctx.save();
+
+    const superTint = mixHex('#0b0e24', colorHex, 0.24);
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, isAwakened ? superTint : '#0b0e24');
+    bg.addColorStop(0.55, isAwakened ? mixHex('#12152c', colorHex, 0.14) : '#12152c');
+    bg.addColorStop(1, '#060710');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const stageY = h * 0.79;
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+    ctx.fillRect(0, 0, w, 10);
+    for (let i = 0; i < 9; i++) {
+      const lx = (i + 0.5) * (w / 9);
+      ctx.fillStyle = (i % 2 === 0) ? trimGold : colorHex;
+      ctx.globalAlpha = 0.75;
+      ctx.beginPath(); ctx.arc(lx, 10, 3.2, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    const cx = w * 0.55;
+    const cy = stageY;
+    const beamX = isTitle ? w * 0.5 : cx;
+    const superLight = mixHex(colorHex, '#ffffff', 0.42);
+    const beamGrad = ctx.createLinearGradient(beamX, 8, beamX, stageY);
+    beamGrad.addColorStop(0, isAwakened ? rgbaStr(superLight, 0.46) : rgbaStr(colorHex, 0.32));
+    beamGrad.addColorStop(0.65, rgbaStr(colorHex, isAwakened ? 0.26 : 0.16));
+    beamGrad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = beamGrad;
+    ctx.beginPath();
+    ctx.moveTo(beamX - w * 0.07, 8); ctx.lineTo(beamX + w * 0.07, 8);
+    ctx.lineTo(beamX + w * 0.36, stageY); ctx.lineTo(beamX - w * 0.36, stageY);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    const superBright = mixHex(colorHex, '#ffffff', 0.35);
+    const superWarm = mixHex(colorHex, '#fde047', 0.45);
+    const penCols = isAwakened
+      ? [colorHex, superBright, superWarm, '#ffffff', colorHex]
+      : [colorHex, colorHex, '#fde047', '#f472b6', '#f8fafc'];
+    for (let row = 0; row < 5; row++) {
+      const py = h * 0.16 + row * (h * 0.11);
+      const count = 26;
+      for (let i = 0; i < count; i++) {
+        const seed = row * 37 + i * 19;
+        const px = ((i / count) * w * 1.12 - w * 0.06) + Math.sin(phase * 3.4 + seed) * 3.2;
+        const glow = (rank === 'D')
+          ? (0.42 + 0.12 * Math.sin(phase * 1.4 + seed * 0.7))
+          : (0.45 + 0.55 * Math.sin(phase * 4.8 + seed * 0.7));
+        ctx.globalAlpha = (rank === 'D') ? glow * 0.55 : glow * 0.85;
+        ctx.fillStyle = penCols[seed % penCols.length];
+        ctx.fillRect(px, py - 2, 2.5, 6.2);
+      }
+    }
+    ctx.globalAlpha = 1;
+
+    const floorGrad = ctx.createLinearGradient(0, stageY, 0, h);
+    floorGrad.addColorStop(0, '#1e293b');
+    floorGrad.addColorStop(1, '#070912');
+    ctx.fillStyle = floorGrad;
+    ctx.fillRect(0, stageY, w, h - stageY);
+    ctx.fillStyle = trimGold;
+    ctx.fillRect(0, stageY - 2, w, 4);
+    ctx.fillRect(cx - 34, stageY - 3, 68, 6);
+
+    // リザルトカメラの玉座（throneアクション時）
+    if (!isTitle && resultAction === 'throne') {
+      ctx.save();
+      ctx.translate(cx - 8, cy);
+      ctx.fillStyle = '#7f1d1d';
+      ctx.strokeStyle = trimGold;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(-26, -4); ctx.lineTo(-28, -82);
+      ctx.quadraticCurveTo(0, -104, 28, -82); ctx.lineTo(26, -4);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#9f1239';
+      ctx.fillRect(-30, -24, 60, 18);
+      ctx.strokeRect(-30, -24, 60, 18);
+      ctx.restore();
+    }
+
+    if (backView) {
+      const bScale = Math.min(w / 320, h / 460) * 1.45;
+      const sway = Math.sin(phase * 1.8) * 3.5;
+      ctx.save();
+      ctx.translate(w * 0.5, h * 0.78);
+      ctx.scale(bScale, bScale);
+
+      ctx.fillStyle = 'rgba(0,0,0,0.45)';
+      ctx.beginPath(); ctx.ellipse(0, 4, 42, 8, 0, 0, Math.PI * 2); ctx.fill();
+
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-9, -42); ctx.lineTo(-11, -4); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(9, -42); ctx.lineTo(11, -4); ctx.stroke();
+
+      ctx.fillStyle = coatMain;
+      ctx.strokeStyle = trimGold;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(-24, -84); ctx.lineTo(24, -84); ctx.lineTo(18, -40); ctx.lineTo(-18, -40);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      ctx.strokeStyle = coatMain;
+      ctx.lineWidth = 8.5;
+      ctx.beginPath(); ctx.moveTo(-22, -78); ctx.lineTo(-27, -50 + sway * 0.4); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(22, -78); ctx.lineTo(27, -50 - sway * 0.4); ctx.stroke();
+
+      ctx.fillStyle = hairCol;
+      ctx.beginPath(); ctx.arc(0, -100, 16, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = hairHi;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(-3, -104, 8, Math.PI * 0.9, Math.PI * 1.6); ctx.stroke();
+
+      ctx.restore();
+    } else {
+    const scale = Math.min(w / 520, h / 270) * 1.06;
+    let tilt = isTitle ? Math.sin(phase * 1.6) * 0.025 : (mode === 'wrong' ? 0.10 : -0.015);
+    let jumpY = 0;
+    if (!isTitle && resultAction === 'cartwheel') {
+      const onceT = Math.min(1.0, Math.max(0, (phase - 1.2) * 0.75));
+      const ease = onceT < 0.5 ? 2 * onceT * onceT : 1 - Math.pow(-2 * onceT + 2, 2) / 2;
+      tilt = ease * Math.PI * 2;
+      jumpY = -Math.sin(onceT * Math.PI) * 28;
+    }
+
+    ctx.save();
+    ctx.translate(cx, cy + jumpY);
+    ctx.scale(scale, scale);
+    ctx.rotate(tilt);
+
+    const seatOff = (!isTitle && resultAction === 'throne') ? -14 : 0;
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 9.5;
+    ctx.beginPath(); ctx.moveTo(-4, -40 + seatOff); ctx.lineTo(-10, -20 + seatOff * 0.4); ctx.lineTo(-12, -2); ctx.stroke();
+    ctx.lineWidth = 10;
+    ctx.beginPath(); ctx.moveTo(4, -40 + seatOff); ctx.lineTo(9, -20 + seatOff * 0.4); ctx.lineTo(12, -2); ctx.stroke();
+    ctx.fillStyle = trimGold;
+    ctx.fillRect(6, -6, 13, 3.2);
+    ctx.fillRect(-16, -6, 11, 3.2);
+
+    ctx.fillStyle = coatMain;
+    ctx.strokeStyle = trimGold;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(-13, -76); ctx.lineTo(12, -74); ctx.lineTo(10, -38); ctx.lineTo(-12, -38);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath();
+    ctx.moveTo(2, -75); ctx.lineTo(11, -74); ctx.lineTo(6, -54);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = trimGold;
+    ctx.beginPath(); ctx.arc(2, -62, 2.3, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = coatMain;
+    ctx.fillRect(-12, -45, 22, 6);
+    ctx.fillStyle = trimGold;
+    ctx.fillRect(1, -46, 6, 8);
+
+    ctx.fillRect(-15, -79, 12, 4);
+    for (let f = 0; f < 3; f++) ctx.fillRect(-14 + f * 3.5, -75, 1.5, 5);
+
+    ctx.fillStyle = '#fde2d2';
+    ctx.beginPath(); ctx.arc(1, -89, 11.5, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = hairCol;
+    ctx.beginPath();
+    ctx.arc(-1, -91.5, 12.2, Math.PI * 0.78, Math.PI * 2.15);
+    ctx.lineTo(12, -87); ctx.lineTo(5, -90); ctx.lineTo(1, -84); ctx.lineTo(-5, -88);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = hairHi;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(-4, -99); ctx.lineTo(4, -96); ctx.stroke();
+
+    ctx.strokeStyle = '#1e1b2e';
+    ctx.lineWidth = 2.0;
+    if (mode === 'wink' || mode === 'propose') {
+      ctx.beginPath(); ctx.moveTo(4.5, -90); ctx.quadraticCurveTo(9.5, -87.5, 5, -85); ctx.stroke();
+      ctx.fillStyle = 'rgba(244, 114, 182, 0.55)';
+      ctx.fillRect(4, -84, 4.5, 2.2);
+    } else if (mode === 'wrong') {
+      ctx.fillStyle = '#1e1b2e';
+      ctx.fillRect(5.5, -89.5, 3.6, 2.6);
+      ctx.beginPath(); ctx.moveTo(5, -83.5); ctx.lineTo(9.5, -83.5); ctx.stroke();
+    } else {
+      ctx.fillStyle = '#1e1b2e';
+      ctx.fillRect(5.5, -89.5, 3.8, 3.0);
+    }
+
+    if (rank === 'SSS' || isAwakened || isTitle || resultAction === 'throne') {
+      ctx.fillStyle = trimGold;
+      ctx.strokeStyle = '#b45309';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(-8.5, -101); ctx.lineTo(-10, -110); ctx.lineTo(-4, -104.5);
+      ctx.lineTo(0, -113); ctx.lineTo(4, -104.5); ctx.lineTo(10, -110); ctx.lineTo(8.5, -101);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    }
+
+    const breath = Math.sin(phase * 2.8) * 2.2;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    const lHandX = (!isTitle && resultAction === 'peace') ? -18 : -16;
+    const lHandY = (!isTitle && resultAction === 'peace') ? -94 + breath : -46 + breath;
+    ctx.strokeStyle = coatMain;
+    ctx.lineWidth = 7.6;
+    ctx.beginPath(); ctx.moveTo(-9, -71); ctx.lineTo(-17, -58 + breath * 0.4); ctx.lineTo(lHandX, lHandY); ctx.stroke();
+    ctx.fillStyle = '#fde2d2';
+    ctx.beginPath(); ctx.arc(lHandX, lHandY, 3.6, 0, Math.PI * 2); ctx.fill();
+    if (!isTitle && resultAction === 'peace') {
+      ctx.strokeStyle = '#fde2d2';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(lHandX, lHandY - 2); ctx.lineTo(lHandX - 3, lHandY - 10);
+      ctx.moveTo(lHandX + 1, lHandY - 2); ctx.lineTo(lHandX + 4, lHandY - 10);
+      ctx.stroke();
+    }
+
+    let rElbowX = 15, rElbowY = -63 + breath * 0.4;
+    let rHandX = 18, rHandY = -52 + breath;
+    if (isTitle) {
+      rElbowX = 16; rElbowY = -67 + breath * 0.5;
+      rHandX = 20; rHandY = -78 + breath;
+    } else if (resultAction === 'peace') {
+      rElbowX = 18; rElbowY = -78 + breath * 0.5;
+      rHandX = 22; rHandY = -95 + breath;
+    } else if (resultAction === 'cartwheel') {
+      rElbowX = 20; rElbowY = -88;
+      rHandX = 26; rHandY = -104;
+    }
+
+    ctx.strokeStyle = coatMain;
+    ctx.lineWidth = 8.0;
+    ctx.beginPath(); ctx.moveTo(8, -71); ctx.lineTo(rElbowX, rElbowY); ctx.lineTo(rHandX, rHandY); ctx.stroke();
+    ctx.strokeStyle = trimGold;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(rHandX - 3, rHandY + 2); ctx.lineTo(rHandX + 3, rHandY - 1); ctx.stroke();
+
+    ctx.fillStyle = '#fde2d2';
+    ctx.beginPath(); ctx.arc(rHandX, rHandY, 3.8, 0, Math.PI * 2); ctx.fill();
+
+    if (!isTitle && resultAction === 'peace') {
+      ctx.strokeStyle = '#fde2d2';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(rHandX - 1, rHandY - 2); ctx.lineTo(rHandX - 4, rHandY - 10);
+      ctx.moveTo(rHandX + 1, rHandY - 2); ctx.lineTo(rHandX + 4, rHandY - 10);
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(rHandX - 1.8, rHandY - 10, 3.8, 11);
+      ctx.fillStyle = trimGold;
+      ctx.beginPath(); ctx.arc(rHandX, rHandY - 12, 4.0, 0, Math.PI * 2); ctx.fill();
+    }
+
+    ctx.restore();
+    }
+
+        const fxCols = isAwakened
+      ? [colorHex, mixHex(colorHex, '#ffffff', 0.38), mixHex(colorHex, '#fde047', 0.45), '#f472b6', '#ffffff']
+      : [colorHex, '#fde047', '#f472b6', '#fbcfe8', '#ffffff'];
+    const pCount = isTitle ? 6 : 10;
+    for (let i = 0; i < pCount; i++) {
+      const t = (phase * 0.22 + i * 0.19) % 1;
+      const px = cx - w * 0.30 + ((i * 59) % (w * 0.60)) + Math.sin(phase * 2.2 + i) * 12;
+      const py = t * (stageY + 4);
+      ctx.save();
+      ctx.globalAlpha = 0.88 * (1 - t * 0.28);
+      ctx.translate(px, py);
+      ctx.rotate(phase * 2.2 + i);
+      ctx.fillStyle = fxCols[i % fxCols.length];
+      if (i % 3 === 0) {
+        ctx.beginPath();
+        for (let k = 0; k < 8; k++) {
+          const a = (k * Math.PI) / 4;
+          const r = k % 2 === 0 ? 6.2 : 2.1;
+          if (k === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+          else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        ctx.fillRect(-3.8, -1.9, 7.6, 3.8);
+      }
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+  let nukiAnimRaf = null;
+  function stopNukiAnim() {
+    if (nukiAnimRaf) { cancelAnimationFrame(nukiAnimRaf); nukiAnimRaf = null; }
+  }
+  function renderNukiCutCanvas(snap) {
+    if (!nukiCanvas) return;
+    stopNukiAnim();
+    const titleStr = (document.getElementById('resTitle')?.textContent || '');
+    const mode = snap.proposeOk ? 'propose' : ((snap.wrongFan >= 2 && snap.ok === 0) ? 'wrong' : 'wink');
+    const t0 = performance.now();
+
+    const drawTitleAnim = (ctx, w, h, t) => {
+      const cx = w * 0.55;
+      const cy = h * 0.52;
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+
+      if (titleStr.includes('全方位キラー') || titleStr.includes('神対応')) {
+        // 王冠・サンバースト回転＋金リング
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(t * 0.35);
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * Math.PI * 2;
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(253,224,71,0.16)' : 'rgba(244,114,182,0.12)';
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(Math.cos(a - 0.08) * w, Math.sin(a - 0.08) * w);
+          ctx.lineTo(Math.cos(a + 0.08) * w, Math.sin(a + 0.08) * w);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      } else if (titleStr.includes('ときめき') || titleStr.includes('職人')) {
+        // リングは廃止（光芒・紙吹雪のみ）
+      } else if (titleStr.includes('天井席') || titleStr.includes('視力')) {
+        // 流れ星・スキャンライン
+        const u = (t * 0.55) % 1;
+        const sx = w * 0.15 + u * w * 0.75;
+        const sy = h * 0.12 + u * h * 0.45;
+        const g = ctx.createLinearGradient(sx, sy, sx - 65, sy - 22);
+        g.addColorStop(0, '#ffffff');
+        g.addColorStop(1, 'rgba(125,211,252,0)');
+        ctx.strokeStyle = g;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx - 65, sy - 22); ctx.stroke();
+      } else if (titleStr.includes('他担狩り')) {
+        // 赤フラッシュパルス（Dリザルト時は点滅を控えめに）
+        const pulse = (snap.rank === 'D')
+          ? (0.045 + 0.02 * Math.abs(Math.sin(t * 1.5)))
+          : (0.12 + 0.10 * Math.abs(Math.sin(t * 4.5)));
+        ctx.fillStyle = `rgba(244,63,94,${pulse.toFixed(3)})`;
+        ctx.fillRect(0, 0, w, h);
+      } else if (titleStr.includes('お散歩') || titleStr.includes('省エネ')) {
+        // ゆるい横揺れスポット（Dリザルト時は固定寄りで点滅抑制）
+        const ox = (snap.rank === 'D') ? 0 : Math.sin(t * 1.4) * 28;
+        const r = (snap.rank === 'D') ? 76 : 90;
+        const alpha = (snap.rank === 'D') ? 0.11 : 0.22;
+        const g = ctx.createRadialGradient(cx + ox, cy, 8, cx + ox, cy, r);
+        g.addColorStop(0, `rgba(148,163,184,${alpha})`);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(cx + ox, cy, r, 0, Math.PI * 2); ctx.fill();
+      } else {
+        // 成長中・愛され系：きらめきスパークル
+        const s = 0.5 + 0.5 * Math.sin(t * 4.0);
+        ctx.fillStyle = `rgba(253,224,71,${(0.14 + s * 0.14).toFixed(2)})`;
+        ctx.beginPath(); ctx.arc(cx, cy - 10, 64, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    };
+
+    const tick = (now) => {
+      if (!screens.result.classList.contains('active')) {
+        nukiAnimRaf = null;
+        return;
+      }
+      const { w, h, ctx } = syncCanvasDpr(nukiCanvas, 640, 360);
+      const t = (now - t0) / 1000;
+      const resultAction = (snap.rank === 'SSS') ? 'throne'
+        : ((titleStr.includes('天井席') || titleStr.includes('職人') || titleStr.includes('ときめき')) ? 'cartwheel'
+        : ((titleStr.includes('成長中') || titleStr.includes('愛され') || titleStr.includes('他担狩り')) ? 'peace' : 'none'));
+      drawIndexStyleVisual(ctx, w, h, {
+        colorHex: snap.colorHex,
+        mode,
+        phase: 1.2 + t * 1.6,
+        isTitle: false,
+        rank: snap.rank,
+        resultAction
+      });
+      drawTitleAnim(ctx, w, h, t);
+
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+      ctx.lineWidth = 2.2;
+      const m = 12, b = 16;
+      for (const [sx, sy] of [[m, m], [w - m, m], [m, h - m], [w - m, h - m]]) {
+        const dx = sx < w / 2 ? 1 : -1;
+        const dy = sy < h / 2 ? 1 : -1;
+        ctx.beginPath();
+        ctx.moveTo(sx + dx * b, sy); ctx.lineTo(sx, sy); ctx.lineTo(sx, sy + dy * b);
+        ctx.stroke();
+      }
+      ctx.restore();
+      nukiAnimRaf = requestAnimationFrame(tick);
+    };
+    nukiAnimRaf = requestAnimationFrame(tick);
+  }
+  let titleIdolRaf = null;
+  function startTitleIdolLoop() {
+    const tc = document.getElementById('titleIdolCanvas');
+    if (!tc) return;
+    const t0 = performance.now();
+    const draw = (now) => {
+      if (!screens.title.classList.contains('active')) {
+        titleIdolRaf = null;
+        return;
+      }
+      const { w, h, ctx: tctx } = syncCanvasDpr(tc, 396, 224);
+      const t = (now - t0) / 1000;
+      drawIndexStyleVisual(tctx, w, h, {
+        colorHex: selectedColor.hex,
+        mode: 'wink',
+        phase: t,
+        isTitle: true,
+        backView: true,
+        rank: 'SSS'
+      });
+      titleIdolRaf = requestAnimationFrame(draw);
+    };
+    if (titleIdolRaf) cancelAnimationFrame(titleIdolRaf);
+    titleIdolRaf = requestAnimationFrame(draw);
+  }
+  function triggerCamAppeal() {
+    const cao = document.getElementById('camAppealOverlay');
+    if (cao) cao.style.display = 'none';
+    if (camBtnBottom) camBtnBottom.style.display = 'none';
+    if (!state || !state.running) return;
+    state.camTimer = 0;
+    state.score += state.sabiActive ? 450 : 240;
+    if (state.stats) state.stats.camOk++;
+    sfx.cam();
+    spawnSparkleShower(22, true);
+    floatText(`カメラアピール +${state.sabiActive ? 450 : 240}!`, domeViewport.clientWidth/2, domeViewport.clientHeight/2 - 20, '#ffd43b');
+  }
+
   function startWithCountdown() {
     stopResultSparkles();
     setModalOpen(null, false);
     const overlay = document.getElementById('countdownOverlay');
     const numEl = document.getElementById('countdownNum');
-    if (!overlay || !numEl) {
-      startGame();
-      return;
-    }
+    if (!overlay || !numEl) { startGame(); return; }
     if (selectedColor && selectedColor.hex) overlay.style.setProperty('--mc', selectedColor.hex);
     overlay.classList.add('active');
     const seq = ['3', '2', '1'];
@@ -2556,7 +3369,7 @@
         overlay.classList.remove('active');
         startGame();
       }
-    }, 650);
+    }, 360);
   }
 
   const startBtnEl = document.getElementById('startBtn');
@@ -2566,17 +3379,14 @@
       try {
         startGame();
       } catch (err) {
-        console.error('startGame error:', err);
-        try { showScreen('game'); } catch (e2) {}
+        console.error('startGame failed:', err);
+        showScreen('game');
+    if (screens.game) screens.game.classList.add('active');
       }
     });
   }
-  document.getElementById('retryBtn').onclick = startWithCountdown;
-  document.getElementById('homeFromResultBtn').onclick = () => {
-    stopResultSparkles();
-    stopBgm();
-    showScreen('title');
-  };
+  document.getElementById('retryBtn').onclick = () => { stopNukiAnim(); startWithCountdown(); };
+  document.getElementById('homeFromResultBtn').onclick = () => { stopNukiAnim(); stopResultSparkles(); stopBgm(); showScreen('title'); };
   document.getElementById('openDexFromResultBtn').onclick = () => setModalOpen('dex', true);
   document.getElementById('openRankingFromResultBtn').onclick = () => setModalOpen('ranking', true);
   document.getElementById('closeDexBtn').onclick = () => setModalOpen(null, false);
@@ -2585,13 +3395,64 @@
   if (dexModal) dexModal.addEventListener('click', (e) => { if (e.target === dexModal) setModalOpen(null, false); });
   if (rankingModal) rankingModal.addEventListener('click', (e) => { if (e.target === rankingModal) setModalOpen(null, false); });
 
-  window.addEventListener('error', (ev) => {
-    console.error('Runtime error:', ev.message, ev.filename, ev.lineno);
-  });
   window.addEventListener('keydown', (e) => {
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') setSide('arena');
     if (e.code === 'ArrowRight' || e.code === 'KeyD') setSide('stand');
   });
+
+
+  // Explicit button bindings (pointerdown + click, guarded against null/missing handlers)
+  const bindActionBtn = (el, handler) => {
+    if (!el || typeof handler !== 'function') return;
+    let lastFire = 0;
+    const run = (e) => {
+      if (e) { e.preventDefault(); e.stopPropagation(); }
+      const now = performance.now();
+      if (now - lastFire < 140) return;
+      lastFire = now;
+      handler(e);
+    };
+    el.addEventListener('pointerdown', run);
+    el.addEventListener('click', run);
+  };
+
+  bindActionBtn(btnArena, () => setSide('arena'));
+  bindActionBtn(btnStand, () => setSide('stand'));
+
+  const handleBuddyYesAction = () => {
+    if (buddyPrompt) buddyPrompt.style.display = 'none';
+    if (!state || !state.running) return;
+    state.buddyActive = 4.0;
+    state.score += 450;
+    state.balance = 0;
+    updateBalanceUI();
+    if (state.stats) state.stats.buddyOk++;
+    sfx.buddy();
+    setTimeout(() => {
+      beep(2093.0, 0.14, 'sine', 0.06);
+      beep(2637.02, 0.22, 'sine', 0.06);
+    }, 210);
+    triggerShake();
+    spawnSparkleShower(28, true);
+    floatText('仲良しアピール +450 & 不満リセット!', domeViewport.clientWidth / 2, domeViewport.clientHeight / 2, '#f783ac');
+  };
+
+  const handleCamAppealAction = () => {
+    const cao = document.getElementById('camAppealOverlay');
+    if (cao) cao.style.display = 'none';
+    if (camBtnBottom) camBtnBottom.style.display = 'none';
+    if (!state || !state.running) return;
+    state.camTimer = 0;
+    state.score += state.sabiActive ? 450 : 240;
+    if (state.stats) state.stats.camOk++;
+    sfx.cam();
+    spawnSparkleShower(22, true);
+    floatText(`カメラアピール +${state.sabiActive ? 450 : 240}!`, domeViewport.clientWidth / 2, domeViewport.clientHeight / 2 - 20, '#ffd43b');
+  };
+
+  bindActionBtn(document.getElementById('buddyYes'), handleBuddyYesAction);
+  bindActionBtn(camBtnBottom, handleCamAppealAction);
+  bindActionBtn(document.getElementById('camAppealBtn'), handleCamAppealAction);
 })();
 </script>
 </body>
