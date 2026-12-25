@@ -376,10 +376,16 @@
     position: absolute; transform: translate(-50%, -100%);
     display: flex; flex-direction: column; align-items: center;
     cursor: pointer; z-index: 5; transition: transform 0.08s;
+    pointer-events: none;
   }
+  .fan-node .fan-wrap { pointer-events: none; }
+  .fan-node .fan-svg,
+  .fan-node .uchiwa-sign,
+  .fan-node .round-uchiwa { pointer-events: auto; }
   .fan-node:active { transform: translate(-50%, -100%) scale(0.88); }
   .fan-node.done .fan-wrap { animation: fanJump 0.3s ease-out 2; }
   .fan-node.done .uchiwa-sign { pointer-events: none; }
+  .fan-node.done .round-uchiwa { pointer-events: none; }
   @keyframes fanJump { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
   .fan-node.propose-done { pointer-events: none; }
 
@@ -388,7 +394,7 @@
     display: flex; align-items: flex-end; gap: 2px; z-index: 6;
     pointer-events: none;
   }
-  .pair-container .fan-node { position: relative; transform: none !important; left: auto !important; top: auto !important; pointer-events: auto; }
+  .pair-container .fan-node { position: relative; transform: none !important; left: auto !important; top: auto !important; pointer-events: none; }
   .pair-container .fan-node:active { transform: scale(0.9) !important; }
 
   .fan-wrap { position: relative; display: flex; flex-direction: column; align-items: center; }
@@ -2215,7 +2221,7 @@
 
     // 音ハメ判定（拍の前後 95ms 以内）
     const beatDiff = Math.abs(performance.now() - lastBeatAt);
-    const isOnBeat = lastBeatAt > 0 && (beatDiff <= 95 || Math.abs(beatDiff - 348) <= 95);
+    const isOnBeat = lastBeatAt > 0 && (beatDiff <= 120 || Math.abs(beatDiff - 348) <= 120);
     if (isOnBeat) {
       pts = Math.round(pts * 1.3);
       isBig = true;
