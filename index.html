@@ -4,6 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>上の方も見えてるよ</title>
+
+<!-- OGP / Twitter Card -->
+<meta property="og:title" content="上の方も見えてるよ">
+<meta property="og:description" content="フロートからファンサを捌け！アリーナとスタンドをバランスよく構ってファンサマシーンを目指すアイドルライブ風ミニゲーム。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://82131.github.io/uenohoumomieteruyo/">
+<meta property="og:image" content="https://82131.github.io/uenohoumomieteruyo/ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="上の方も見えてるよ">
+<meta name="twitter:description" content="フロートからファンサを捌け！目指せ、ファンサマシーン！">
+<meta name="twitter:image" content="https://82131.github.io/uenohoumomieteruyo/ogp.png">
+
 <style>
   :root {
     --mc: #c0eb75;
@@ -62,6 +74,40 @@
     border-left: 1px solid var(--border);
     border-right: 1px solid var(--border);
     overflow: hidden;
+  }
+
+  /* Floating Top-Right Utility Buttons (Mute & Help) */
+  .floating-tools {
+    position: fixed;
+    top: calc(10px + env(safe-area-inset-top, 0px));
+    right: max(10px, calc(50% - 210px));
+    z-index: 9500;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .float-icon-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
+    background: rgba(18, 18, 30, 0.86);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(4px);
+    padding: 0;
+    line-height: 1;
+  }
+  .float-icon-btn:active { transform: scale(0.92); }
+  .float-icon-btn.muted {
+    color: var(--muted);
+    border-color: rgba(255, 255, 255, 0.18);
   }
 
   .screen {
@@ -129,7 +175,7 @@
   h1.game-title {
     font-size: 28px;
     line-height: 1.2;
-    margin: 0 0 8px;
+    margin: 0 0 6px;
     color: #ffffff;
     font-weight: 900;
     letter-spacing: 0.04em;
@@ -143,6 +189,14 @@
       0 0 14px color-mix(in srgb, var(--mc) 85%, #ffffff 15%),
       0 0 30px color-mix(in srgb, var(--mc) 68%, transparent),
       0 2px 10px rgba(0, 0, 0, 0.78);
+  }
+  .title-catch {
+    margin: 0 0 10px;
+    font-size: 13.5px;
+    font-weight: 900;
+    color: var(--gold);
+    letter-spacing: 0.06em;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
   }
   .color-grid {
     display: grid;
@@ -177,22 +231,6 @@
     height: 18px;
     border-radius: 50%;
     border: 2px solid rgba(255, 255, 255, 0.85);
-  }
-  .rules-mini {
-    background: rgba(18, 18, 30, 0.86);
-    border: 1.5px solid rgba(255, 255, 255, 0.16);
-    border-radius: 12px;
-    padding: 9px 12px;
-    font-size: 11px;
-    text-align: left;
-    line-height: 1.55;
-    color: #e9ecef;
-    width: 100%;
-  }
-  .rules-mini div {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
 
   .primary-btn {
@@ -235,7 +273,7 @@
     justify-content: space-between;
     align-items: center;
     gap: 8px;
-    padding: 7px 12px;
+    padding: 7px 50px 7px 12px;
     background: var(--panel);
     border-bottom: 1px solid var(--border);
     z-index: 8;
@@ -298,7 +336,7 @@
     border: 0 solid transparent;
   }
   #domeViewport.mode-singing #modeFrameOverlay { border: 6px solid #9775fa; box-shadow: inset 0 0 14px rgba(151, 117, 250, 0.55); }
-  #domeViewport.mode-buddy #modeFrameOverlay { border: 6px solid #f06595; }
+  #domeViewport.mode-buddy #modeFrameOverlay { border: 6px solid #f06595; box-shadow: inset 0 0 14px rgba(240, 101, 149, 0.55); }
   #domeViewport.mode-sabi #modeFrameOverlay {
     border: 7px solid #ffd43b;
     box-shadow: inset 0 0 16px rgba(255, 212, 59, 0.65);
@@ -327,7 +365,7 @@
     position: absolute;
     top: 8px;
     left: 10px;
-    right: 10px;
+    right: 50px;
     z-index: 10;
     pointer-events: none;
     display: flex;
@@ -357,7 +395,7 @@
     border-width: 9px 7px 0 7px; border-style: solid; border-color: var(--mc) transparent transparent transparent;
   }
 
-  #fanLayer { position: absolute; inset: 0; z-index: 4; overflow: hidden; contain: layout style; }
+  #fanLayer { position: absolute; inset: 0; z-index: 4; overflow: hidden; contain: layout style; isolation: isolate; }
   #ambientSparkleLayer, #confettiLayer, #danmakuLayer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
   #ambientSparkleLayer { z-index: 10; }
   #confettiLayer { z-index: 11; }
@@ -373,19 +411,34 @@
   }
 
   .fan-node {
-    position: absolute; transform: translate(-50%, -100%);
-    display: flex; flex-direction: column; align-items: center;
-    cursor: pointer; z-index: 5; transition: transform 0.08s;
-    pointer-events: none;
+    position: absolute;
+    transform: translate(-50%, -100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    z-index: 5;
+    transition: transform 0.08s;
+    pointer-events: auto;
+    will-change: transform;
+    backface-visibility: hidden;
   }
-  .fan-node .fan-wrap { pointer-events: none; }
+  .fan-node .fan-wrap { pointer-events: auto; }
   .fan-node .fan-svg,
   .fan-node .uchiwa-sign,
   .fan-node .round-uchiwa { pointer-events: auto; }
   .fan-node:active { transform: translate(-50%, -100%) scale(0.88); }
+  .fan-node.done,
+  .fan-node.wrong-done {
+    z-index: 1 !important;
+  }
   .fan-node.done .fan-wrap { animation: fanJump 0.3s ease-out 2; }
-  .fan-node.done .uchiwa-sign { pointer-events: none; }
-  .fan-node.done .round-uchiwa { pointer-events: none; }
+  .fan-node.done .uchiwa-sign,
+  .fan-node.done .round-uchiwa,
+  .fan-node.wrong-done .uchiwa-sign,
+  .fan-node.wrong-done .round-uchiwa {
+    pointer-events: none;
+  }
   @keyframes fanJump { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
   .fan-node.propose-done { pointer-events: none; }
 
@@ -393,29 +446,14 @@
     position: absolute; transform: translate(-50%, -100%);
     display: flex; align-items: flex-end; gap: 2px; z-index: 6;
     pointer-events: none;
+    will-change: transform;
+    backface-visibility: hidden;
   }
-  .pair-container .fan-node { position: relative; transform: none !important; left: auto !important; top: auto !important; pointer-events: none; }
+  .pair-container .fan-node { position: relative; transform: none !important; left: auto !important; top: auto !important; pointer-events: auto; }
   .pair-container .fan-node:active { transform: scale(0.9) !important; }
 
   .fan-wrap { position: relative; display: flex; flex-direction: column; align-items: center; }
   .fan-wrap .fan-svg { position: relative; z-index: 4; }
-
-  .fan-node.special-bubble .uchiwa-sign,
-  .fan-node.call-mine .uchiwa-sign,
-  .fan-node.pair-glow .uchiwa-sign,
-  .fan-node.bonus .uchiwa-sign {
-    position: relative;
-    border-radius: 10px;
-    background: #171726;
-    color: var(--gold);
-    border: 2px solid var(--gold);
-    font-size: 10px;
-    font-weight: 900;
-    padding: 3px 7px;
-    white-space: nowrap;
-    margin-bottom: 2px;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.45);
-  }
 
   .fan-props-row {
     position: absolute;
@@ -472,22 +510,74 @@
     flex-shrink: 0;
   }
 
-  .fan-node.bonus .uchiwa-sign { border-color: var(--gold) !important; color: var(--gold) !important; background: #2b2410; animation: pulse 0.5s infinite alternate; }
-  .fan-node.call-mine .uchiwa-sign { border-color: #ffd43b !important; background: #332508; color: #fff !important; animation: pulse 0.35s infinite alternate; }
-  .fan-node.pair-glow .uchiwa-sign { border-color: #ff85b3 !important; background: #331426; color: #fff !important; animation: pulse 0.4s infinite alternate; }
+  .uchiwa-sign {
+    position: relative;
+    border-radius: 999px;
+    background: #141420;
+    color: #fff;
+    border: 2px solid var(--mc);
+    font-size: 8.5px;
+    font-weight: 900;
+    padding: 2px 7px;
+    white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+    z-index: 6;
+  }
+
+  /* Special Fan Styles: 各メンカラで軽く光らせてコロペンと明確に区別 */
+  .fan-node.bonus .round-uchiwa,
+  .fan-node.bonus .uchiwa-sign,
+  .fan-node.call-mine .round-uchiwa,
+  .fan-node.call-mine .uchiwa-sign,
+  .fan-node.pair-glow .round-uchiwa,
+  .fan-node.pair-glow .uchiwa-sign {
+    background: color-mix(in srgb, var(--mc) 22%, #11111a) !important;
+    border: 2.5px solid var(--mc) !important;
+    color: #ffffff !important;
+    box-shadow:
+      0 0 8px color-mix(in srgb, var(--mc) 75%, transparent),
+      0 0 14px rgba(255, 255, 255, 0.35),
+      0 1px 4px rgba(0,0,0,0.7) !important;
+    text-shadow: 0 0 5px color-mix(in srgb, var(--mc) 65%, transparent);
+    animation: specialUchiwaGlow 1.1s ease-in-out infinite alternate;
+  }
+  .fan-node.bonus .round-uchiwa::after,
+  .fan-node.call-mine .round-uchiwa::after,
+  .fan-node.pair-glow .round-uchiwa::after {
+    background: var(--mc) !important;
+  }
+  @keyframes specialUchiwaGlow {
+    from {
+      box-shadow:
+        0 0 6px color-mix(in srgb, var(--mc) 55%, transparent),
+        0 0 10px rgba(255, 255, 255, 0.2),
+        0 1px 4px rgba(0,0,0,0.7);
+    }
+    to {
+      box-shadow:
+        0 0 12px color-mix(in srgb, var(--mc) 92%, transparent),
+        0 0 18px rgba(255, 255, 255, 0.5),
+        0 1px 4px rgba(0,0,0,0.7);
+    }
+  }
+
   .fan-node.done .round-uchiwa,
-  .fan-node.done .uchiwa-sign { border-color: var(--ok) !important; color: var(--ok) !important; background: #142621; }
+  .fan-node.done .uchiwa-sign { border-color: var(--ok) !important; color: var(--ok) !important; background: #142621 !important; box-shadow: none !important; animation: none !important; text-shadow: none !important; }
+  .fan-node.done .round-uchiwa::after { background: var(--ok) !important; }
   .fan-node.wrong-done .round-uchiwa,
-  .fan-node.wrong-done .uchiwa-sign { border-color: var(--danger) !important; color: var(--danger) !important; background: #2b141a; }
+  .fan-node.wrong-done .uchiwa-sign { border-color: var(--danger) !important; color: var(--danger) !important; background: #2b141a !important; box-shadow: none !important; animation: none !important; text-shadow: none !important; }
+  .fan-node.wrong-done .round-uchiwa::after { background: var(--danger) !important; }
   .fan-node.propose-mode .round-uchiwa,
-  .fan-node.propose-mode .uchiwa-sign { border-color: #ff6b9d !important; color: #ff85b3 !important; background: #2e1522; animation: pulse 0.4s infinite alternate; }
+  .fan-node.propose-mode .uchiwa-sign { border-color: #ff6b9d !important; color: #ff85b3 !important; background: #2e1522 !important; animation: pulse 0.4s infinite alternate; }
+  .fan-node.propose-mode .round-uchiwa::after { background: #ff6b9d !important; }
 
   .u-tag {
     position: absolute; top: -11px; left: 50%; transform: translateX(-50%);
-    background: var(--gold); color: #111; font-size: 8px; font-weight: 900;
-    padding: 0.5px 4px; border-radius: 999px; white-space: nowrap;
+    background: var(--mc); color: #11111a; font-size: 7.5px; font-weight: 900;
+    padding: 1px 4px; border-radius: 999px; white-space: nowrap; line-height: 1.1;
+    border: 1px solid rgba(255,255,255,0.75);
+    pointer-events: none;
   }
-  .u-tag.pink { background: #ff6b9d; color: #fff; }
   .fan-svg { width: 66px; height: 60px; display: block; }
 
   @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.07); } }
@@ -595,13 +685,13 @@
   #handActionBar { display: flex; gap: 8px; align-items: center; justify-content: center; height: 34px; }
   .hand-mode-pill {
     flex: 1; height: 34px; line-height: 32px; border-radius: 999px;
-    font-size: 15px; font-weight: 900; text-align: center;
+    font-size: 14px; font-weight: 900; text-align: center;
     background: rgba(14, 14, 24, 0.88); border: 1.5px solid rgba(255,255,255,0.28);
     display: none; white-space: nowrap; padding: 0 14px;
     text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
   }
-  #singBarPill { color: #9775fa; }
-  #buddyBarPill { color: #f06595; }
+  #singBarPill { color: #b197fc; border-color: #9775fa; }
+  #buddyBarPill { color: #faa2c1; border-color: #f06595; }
   #sabiBarPill { color: #f59f00; animation: pulse 0.35s infinite alternate; }
   #festivalBarPill {
     background: transparent !important;
@@ -617,19 +707,8 @@
     animation: rainbowPulse 1.2s linear infinite;
   }
   #idleBarPill { display: block; background: #1c1c28; border-color: #2f2f42; color: #8b8ba6; font-size: 11px; }
-  #camBtnBottom {
-    flex: 1; height: 32px; border-radius: 10px; border: 2px solid var(--gold);
-    background: #1b1826; color: var(--gold); font-size: 12.5px;
-    font-weight: 900; cursor: pointer; display: none; animation: pulse 0.38s infinite alternate; white-space: nowrap;
-  }
 
   .hand-stats { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .hand-timer-box {
-    display: flex; align-items: baseline; gap: 4px; background: var(--panel-2);
-    border: 1.5px solid #3f3f52; border-radius: 10px; padding: 3px 9px; flex-shrink: 0;
-  }
-  #timerVal { font-size: 24px; font-weight: 900; line-height: 1; color: var(--gold); font-variant-numeric: tabular-nums; }
-  #timerVal.urgent { color: var(--danger); animation: pulse 0.45s infinite alternate; }
   .hand-combo-box { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
   #comboVal { font-size: 19px; font-weight: 900; line-height: 1; color: #74c0fc; }
 
@@ -671,7 +750,7 @@
   #resultScreen {
     justify-content: safe center;
     align-items: center;
-    padding: 12px 14px calc(18px + env(safe-area-inset-bottom, 0px));
+    padding: calc(48px + env(safe-area-inset-top, 0px)) 14px calc(18px + env(safe-area-inset-bottom, 0px));
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
   }
@@ -691,7 +770,6 @@
   }
   #resultBtnWrap { position: relative; z-index: 2; width: 100%; margin-top: 7px; }
 
-  /* Band 1: Top (Title + Score + Rank) */
   .repo-top-band {
     display: flex;
     justify-content: space-between;
@@ -713,15 +791,25 @@
   }
   .repo-tag { font-size: 10px; font-weight: 900; color: var(--mc); letter-spacing: 0.03em; white-space: nowrap; }
   .repo-rank {
-    font-size: 34px; font-weight: 900; color: var(--gold); line-height: 1;
-    flex-shrink: 0; padding: 2px 6px;
+    font-size: 32px; font-weight: 900; color: var(--gold); line-height: 1;
+    flex-shrink: 0; padding: 2px 4px;
     opacity: 0; transform: scale(0.4); transition: opacity 0.25s, transform 0.35s cubic-bezier(0.22, 1.4, 0.36, 1);
   }
   .repo-rank.pop { opacity: 1; transform: scale(1); }
   .repo-title {
-    font-size: 14.5px; font-weight: 900; color: #fff; background: var(--panel-2);
-    border-radius: 10px; padding: 6px 9px;
-    text-align: center; opacity: 0; transform: translateY(6px); transition: opacity 0.3s, transform 0.35s;
+    font-size: clamp(11px, 3.2vw, 13.8px);
+    font-weight: 900;
+    color: #fff;
+    background: var(--panel-2);
+    border-radius: 10px;
+    padding: 6px 8px;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.3s, transform 0.35s;
   }
   .repo-title.pop { opacity: 1; transform: translateY(0); }
 
@@ -736,7 +824,16 @@
     padding: 5px 9px;
     border: 1px solid rgba(255,255,255,0.08);
   }
-  .repo-score-strip .val { font-weight: 900; color: var(--gold); font-variant-numeric: tabular-nums; }
+  .repo-score-strip > span:first-child {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .repo-score-strip .val {
+    font-weight: 900;
+    color: var(--gold);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
   .prev-diff { font-size: 10px; font-weight: 700; color: var(--muted); margin-left: 4px; }
   .prev-diff.up { color: #38d9a9; }
   .prev-diff.down { color: #ff8787; }
@@ -748,7 +845,6 @@
   }
   .stats-sub-row span b { color: var(--gold); margin-left: 3px; }
 
-  /* Band 2: Middle (Nuki-Cut Frame) */
   .nuki-frame {
     position: relative;
     width: 100%;
@@ -757,7 +853,15 @@
     overflow: hidden;
     border: 2px solid rgba(255,255,255,0.22);
     background: #090a14;
+    transition: border-color 0.25s, box-shadow 0.25s;
   }
+  .nuki-frame.rank-SSS { border-color: #fde047; box-shadow: 0 0 18px rgba(253, 224, 71, 0.55), inset 0 0 10px rgba(253, 224, 71, 0.25); }
+  .nuki-frame.rank-SS  { border-color: #ffd43b; box-shadow: 0 0 13px rgba(255, 212, 59, 0.40); }
+  .nuki-frame.rank-S   { border-color: var(--mc); box-shadow: 0 0 10px color-mix(in srgb, var(--mc) 45%, transparent); }
+  .nuki-frame.rank-A   { border-color: rgba(255,255,255,0.42); }
+  .nuki-frame.rank-D   { border-color: rgba(148,163,184,0.25); }
+  .nuki-frame.propose-glow { border-color: #f472b6 !important; box-shadow: 0 0 18px rgba(244, 114, 182, 0.65), inset 0 0 12px rgba(244, 114, 182, 0.30) !important; }
+
   #nukiCanvas {
     width: 100%;
     height: 100%;
@@ -804,7 +908,6 @@
   }
   .repo-quote .q-num { color: var(--gold); font-weight: 900; font-size: 13.5px; }
 
-  /* Band 3: Bottom (Hashtags + Footer) */
   .result-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
   .result-tag {
     font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
@@ -834,6 +937,22 @@
     cursor: pointer;
   }
   #retryBtn:active { transform: scale(0.97); }
+
+  #shareXBtn {
+    width: 100%;
+    display: block;
+    margin-top: 7px;
+    padding: 9px 12px;
+    font-size: 13px;
+    background: #0f1419;
+    color: #ffffff;
+    border: 1.5px solid #536471;
+    border-radius: 12px;
+    font-weight: 900;
+    cursor: pointer;
+    letter-spacing: 0.03em;
+  }
+  #shareXBtn:active { transform: scale(0.97); }
 
   .result-sub-actions {
     display: grid;
@@ -870,44 +989,118 @@
     width: 100%; max-width: 360px; background: var(--panel);
     border: 2px solid var(--mc); border-radius: 18px; padding: 18px;
     display: flex; flex-direction: column; gap: 10px;
+    max-height: 86vh; overflow-y: auto;
   }
   .modal-title {
     font-size: 15px; font-weight: 900; color: var(--gold);
     display: flex; justify-content: space-between; align-items: center;
     border-bottom: 1px dashed var(--border); padding-bottom: 8px; margin: 0;
   }
+  .how-to-body {
+    font-size: 12.5px;
+    line-height: 1.65;
+    color: #e9ecef;
+    text-align: left;
+  }
+  .how-to-body p {
+    margin: 0 0 10px;
+  }
+  .how-to-body ul {
+    margin: 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
   .ranking-list { font-size: 12.5px; color: #e6e6f2; max-height: 300px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
   .rank-row { display: flex; flex-direction: column; gap: 2px; padding: 6px 4px; border-bottom: 1px dashed var(--border); }
   .rank-row-top { display: flex; justify-content: space-between; align-items: center; }
   .rank-row .r-pts { color: var(--gold); font-weight: 800; font-variant-numeric: tabular-nums; }
-  .rank-row .r-title { font-size: 11px; color: var(--muted); }
+  .rank-row .rank-row-title { font-size: 11px; color: var(--muted); }
 
-  .dex-grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 7px;
-    margin-top: 6px;
-  }
-  .dex-chip {
-    font-size: 11px;
-    font-weight: 800;
-    padding: 5px 10px;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-    background: #171726;
-    color: #9da3b4;
-    cursor: pointer;
-  }
-  .dex-chip.unlocked {
-    color: #111;
-    background: var(--gold);
-    border-color: var(--gold);
-  }
+  /* B-3: Mini SVG Icon Collection Board (図鑑) - 4x4 16個 共通枠で統一 */
   .dex-progress {
     font-size: 12px;
     color: var(--muted);
     font-weight: 800;
   }
+  .dex-board {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    justify-items: center;
+    padding: 4px 0;
+  }
+  .dex-medal {
+    position: relative;
+    width: 100%;
+    max-width: 74px;
+    aspect-ratio: 1 / 1;
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    cursor: pointer;
+    background: radial-gradient(circle at 50% 35%, rgba(30,41,59,0.72), rgba(9,13,24,0.94));
+    border: 1.5px solid rgba(148, 163, 184, 0.35);
+    transition: transform 0.12s, box-shadow 0.15s, border-color 0.15s;
+    color: #f8fafc;
+  }
+  .dex-medal:active { transform: scale(0.94); }
+  .dex-medal svg {
+    width: 78%;
+    height: 78%;
+    display: block;
+  }
+  .dex-medal.unlocked {
+    background: radial-gradient(circle at 30% 25%, rgba(253,224,71,0.16), rgba(20,20,34,0.94));
+    border: 1.5px solid rgba(253,224,71,0.68);
+    box-shadow: 0 0 10px rgba(253,224,71,0.18);
+  }
+  .dex-medal.selected {
+    outline: 2.5px solid #fef08a;
+    outline-offset: 2px;
+    box-shadow: 0 0 16px rgba(254, 240, 138, 0.72) !important;
+    transform: scale(1.05);
+  }
+  .dex-detail {
+    padding: 8px 10px;
+    min-height: 60px;
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+  }
+  .dex-detail.empty {
+    justify-content: center;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .dex-detail svg {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+  }
+  .dex-detail-body { min-width: 0; flex: 1; }
+  .dex-detail-title {
+    font-size: 12.5px;
+    font-weight: 900;
+    color: #fff;
+    line-height: 1.25;
+  }
+  .dex-detail-desc {
+    font-size: 11px;
+    color: var(--gold);
+    line-height: 1.35;
+    margin-top: 2px;
+  }
+  .dex-detail-desc.unlocked { color: #cbd5e1; }
 
   #countdownOverlay {
     position: fixed;
@@ -970,6 +1163,12 @@
 <body>
 <div id="app">
 
+  <!-- TOP-RIGHT FLOATING TOOLS: MUTE & HELP (HELP ONLY ON TITLE) -->
+  <div class="floating-tools" aria-label="便利ボタン">
+    <button type="button" class="float-icon-btn" id="muteBtn" aria-label="音声オン/オフ" title="音声オン/オフ">♪</button>
+    <button type="button" class="float-icon-btn" id="helpBtn" aria-label="遊び方" title="遊び方">？</button>
+  </div>
+
   <!-- TITLE SCREEN -->
   <section id="titleScreen" class="screen active">
     <canvas id="titleIdolCanvas" width="440" height="820"></canvas>
@@ -977,13 +1176,8 @@
     <div class="title-content">
       <div style="width:100%;">
         <h1 class="game-title">上の方も見えてるよ</h1>
+        <p class="title-catch">フロートからファンサを捌け！</p>
         <div class="color-grid" id="colorGrid"></div>
-      </div>
-
-      <div class="rules-mini">
-        <div>・フロートに乗ってファンサを捌こう！</div>
-        <div>・アリーナ側とスタンド側平等に構うファンサマシーンを目指せ！</div>
-        <div>・歌唱中、肩組み中はウインク・指差し・バーンのみOK</div>
       </div>
 
       <button class="primary-btn" id="startBtn" type="button">ライブ開演！</button>
@@ -1012,11 +1206,10 @@
       <div id="timeGaugeWrap">
         <span>残り時間</span>
         <div id="timeGaugeTrack"><div id="timeGaugeFill"></div></div>
-        <span id="timeGaugeText">30.0s</span>
+        <span id="timeGaugeText">33.3s</span>
       </div>
 
       <div id="callAlert">黄緑くーん！</div>
-
 
       <div id="fanLayer"></div>
       <div id="ambientSparkleLayer"></div>
@@ -1038,7 +1231,7 @@
             <polygon points="24,5 32,14 24,20 16,14" fill="#74c0fc" stroke="#fff" stroke-width="1.5"/>
           </svg>
         </div>
-        <div class="ring-text">プロポーズ成功！ +1500</div>
+        <div class="ring-text">プロポーズ成功！</div>
       </div>
 
       <div id="modeFrameOverlay"></div>
@@ -1051,7 +1244,6 @@
         <div class="hand-mode-pill" id="sabiBarPill">サビ突入</div>
         <div class="hand-mode-pill" id="singBarPill">歌唱中</div>
         <div class="hand-mode-pill" id="buddyBarPill">肩組み中</div>
-        <button id="camBtnBottom" type="button">カメラ抜き！タップ！</button>
       </div>
 
       <div class="hand-stats">
@@ -1099,19 +1291,19 @@
           <div class="repo-header-meta">
             <div class="repo-tag" id="resColorBadge">終演後ライブレポ</div>
           </div>
-          <div class="repo-title" id="resTitle">『全方位キラー・神対応アイドル』</div>
+          <div class="repo-title" id="resTitle">『上の方も見えてるよ・ファンサの神』</div>
           <div class="repo-score-strip" id="resStats"></div>
         </div>
         <div class="repo-rank" id="resRank">SSS</div>
       </div>
 
       <!-- Band 2: Middle (Nuki-Cut Frame) -->
-      <div class="nuki-frame">
+      <div class="nuki-frame" id="nukiFrame">
         <canvas id="nukiCanvas" width="640" height="360"></canvas>
         <div class="nuki-badge"><span class="nuki-dot"></span><span>LIVE CAM</span></div>
         <div class="nuki-flash" id="nukiFlash"></div>
       </div>
-      <div class="repo-quote" id="resQuote">本日の黄緑くん、キラキラ笑顔でファンサ 10 回！さすがファンサマシーン！</div>
+      <div class="repo-quote" id="resQuote">本日の黄緑くん、キラキラ笑顔でファンサ 10 回！</div>
 
       <!-- Band 3: Bottom (Hashtags + Footer) -->
       <div class="result-tags" id="resTags"></div>
@@ -1119,6 +1311,7 @@
     </div>
     <div id="resultBtnWrap">
       <button id="retryBtn" type="button">もう一回ライブする！</button>
+      <button id="shareXBtn" type="button">𝕏 で結果をシェア</button>
       <div class="result-sub-actions">
         <button class="result-sub-btn" id="openDexFromResultBtn" type="button">図鑑</button>
         <button class="result-sub-btn" id="homeFromResultBtn" type="button">ホームに戻る</button>
@@ -1134,27 +1327,50 @@
   <div id="countdownNum">3</div>
 </div>
 
+<!-- HOW TO PLAY MODAL -->
+<div id="helpModal" class="top-modal" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+  <div class="modal-card">
+    <div class="modal-title" id="helpModalTitle">
+      <span>遊び方</span>
+    </div>
+    <div class="how-to-body">
+      <p>あなたはドームライブ中のアイドル！<br>次の曲はフロート移動のファンサ曲です。<br>アリーナとスタンドを切り替えて、自分のファンのうちわをバランスよく捌いていきましょう。</p>
+      <ul>
+        <li>うちわをタッチしてファンサします</li>
+        <li>歌唱中は獲得ポイントアップ！サビボーナスもあります</li>
+        <li>メンバーが近づいてきたら肩を組もう 仲良しアピールで獲得ポイントアップ（不仲なら無視してもOK）</li>
+        <li>カメラアピールは積極的に行いましょう</li>
+        <li>特殊なファンは高得点のチャンス！</li>
+        <li>スタンド/アリーナの視点は画面下ボタンで切り替えられます</li>
+        <li>背中を向けている座席のファンに名前を呼ばれることがあります 気が向いたら振り向いてあげてください</li>
+        <li>他のメンバーのファンやコロペンにファンサするとコンボが途切れます</li>
+      </ul>
+    </div>
+    <button class="secondary-btn" id="closeHelpBtn" type="button">閉じる</button>
+  </div>
+</div>
+
 <!-- RANKING MODAL -->
 <div id="rankingModal" class="top-modal" role="dialog" aria-modal="true" aria-labelledby="rankingTitle">
   <div class="modal-card">
     <div class="modal-title" id="rankingTitle">
       <span>ファンサマシーンランキング TOP10</span>
-      <span style="color:var(--muted); font-size:10px; font-weight:700;">ローカル記録</span>
+      <span style="color:var(--muted); font-size:10px; font-weight:700;">オンライン記録</span>
     </div>
     <div class="ranking-list" id="rankingList"></div>
     <button class="secondary-btn" id="closeRankingBtn" type="button">閉じる</button>
   </div>
 </div>
 
-<!-- DEX MODAL -->
+<!-- DEX MODAL (Icon Medal Board) -->
 <div id="dexModal" class="top-modal" role="dialog" aria-modal="true" aria-labelledby="dexTitle">
   <div class="modal-card">
     <div class="modal-title" id="dexTitle">
       <span>獲得ハッシュタグ</span>
     </div>
-    <div class="dex-progress" id="dexProgress">0 / 0 獲得</div>
-    <div class="dex-grid" id="dexGrid"></div>
-    <div id="dexHintBox" style="margin-top:6px;font-size:12px;color:var(--gold);font-weight:800;min-height:1.4em;"></div>
+    <div class="dex-progress" id="dexProgress">0 / 16 獲得</div>
+    <div class="dex-board" id="dexGrid"></div>
+    <div class="dex-detail empty" id="dexHintBox">アイコンをタップすると詳細・ヒントを表示</div>
     <button class="secondary-btn" id="closeDexBtn" type="button">閉じる</button>
   </div>
 </div>
@@ -1164,7 +1380,10 @@
   const RANKING_KEY = 'fansa_machine_ranking_v28';
   const LAST_SCORE_KEY = 'fansa_machine_last_score_v28';
   const DEX_STORAGE_KEY = 'fansa_machine_tag_dex_v28';
-  const MAX_GUARD_SCORE = 30000;
+  const MAX_GUARD_SCORE = 50000;
+  const GAME_URL = 'https://82131.github.io/uenohoumomieteruyo/';
+
+  let lastResultShare = { colorName: '黄緑', title: '', score: 0 };
 
   function loadRanking() {
     try {
@@ -1173,6 +1392,31 @@
       return Array.isArray(arr) ? arr : [];
     } catch (e) { return []; }
   }
+  const GAS_RANKING_URL = 'https://script.google.com/macros/s/AKfycbwozMrtdw6KvK_kI-L6ytQRuKZ8_sPRAqIwTerqyh6WNvNzmEOiyme4xfcOg1FcQSAj7Q/exec';
+
+  async function postGlobalScore(name, score, title) {
+    try {
+      await fetch(GAS_RANKING_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({ name, score: Math.round(score), title: title || '' })
+      });
+    } catch (e) {
+      console.warn('グローバルランキング送信失敗:', e);
+    }
+  }
+
+  async function fetchGlobalRanking() {
+    try {
+      const res = await fetch(GAS_RANKING_URL);
+      const data = await res.json();
+      return Array.isArray(data) ? data : [];
+    } catch (e) {
+      console.warn('グローバルランキング取得失敗:', e);
+      return null;
+    }
+  }
+
   function saveRanking(name, score, title) {
     if (typeof score !== 'number' || score < 1 || score > MAX_GUARD_SCORE) return;
     const list = loadRanking();
@@ -1180,6 +1424,7 @@
     list.sort((a, b) => b.score - a.score);
     const top10 = list.slice(0, 10);
     try { localStorage.setItem(RANKING_KEY, JSON.stringify(top10)); } catch (e) {}
+    postGlobalScore(name, score, title);
   }
   function getLastScore() {
     try {
@@ -1190,57 +1435,95 @@
   function setLastScore(score) {
     try { localStorage.setItem(LAST_SCORE_KEY, String(Math.round(score))); } catch (e) {}
   }
-  function renderRanking() {
+  async function renderRanking() {
     const el = document.getElementById('rankingList');
     if (!el) return;
-    const list = loadRanking();
-    if (list.length === 0) {
-      el.innerHTML = '<div style="color:var(--muted); text-align:center; padding:12px 0;">まだ記録がありません</div>';
+    el.innerHTML = '<div style="color:var(--muted); text-align:center; padding:12px 0;">ランキングを読み込み中...</div>';
+    const globalList = await fetchGlobalRanking();
+    const list = (globalList && globalList.length > 0) ? globalList : loadRanking();
+    const label = (globalList !== null) ? '🌐 みんなの上位10件' : '📱 この端末の記録（オフライン）';
+    if (!list || list.length === 0) {
+      el.innerHTML = `<div style="color:var(--muted); font-size:11px; text-align:center; margin-bottom:6px;">${label}</div><div style="color:var(--muted); text-align:center; padding:12px 0;">まだ記録がありません</div>`;
       return;
     }
-    el.innerHTML = list.map((item, i) => `
+    el.innerHTML = `<div style="color:var(--muted); font-size:11px; text-align:center; margin-bottom:6px;">${label}</div>` + list.map((item, i) => `
       <div class="rank-row">
         <div class="rank-row-top">
-          <span>${i + 1}位　${item.name}</span>
+          <span>${i + 1}位 ${item.name}</span>
           <span class="r-pts">${item.score} pt</span>
         </div>
-        ${item.title ? `<div class="r-title">${item.title}</div>` : ''}
+        ${item.title ? `<div class="rank-row-title">${item.title}</div>` : ''}
       </div>
     `).join('');
   }
 
+  // B-3: ハッシュタグ図鑑（全16種・4x4 ミニSVGアイコンボード）
   const ALL_DEX_TAGS = [
     '#天才ハートキラー', '#キュートなキス顔', '#見つける天才', '#天才スナイパー',
-    '#天才ファンサ職人', '#名前呼び対応', '#同担連番', '#双眼鏡見えてる？',
-    '#カメラ目線', '#メンバー絡み', '#プロポーズ成功', '#ノーミス完走', '#他担狩り', '#コロペン最悪'
+    '#天才ファンサ職人', '#名前呼び対応', '#同担連番', '#双眼鏡ロックオン',
+    '#認知ありがとう', '#カメラ目線', '#メンバー絡み', '#不仲説',
+    '#プロポーズ成功', '#ノーミス完走', '#他担狩り', '#コロペン最悪'
   ];
+  const DEX_TAG_SET = new Set(ALL_DEX_TAGS);
   const DEX_HINTS = {
     '#天才ハートキラー': 'ハートうちわのファンサを1位で決めよう',
     '#キュートなキス顔': 'なげちゅーうちわのファンサを1位で決めよう',
     '#見つける天才': '指差しうちわのファンサを1位で決めよう',
     '#天才スナイパー': 'バーンうちわのファンサを1位で決めよう',
-    '#天才ファンサ職人': '4種のファンサをすべて同率1位にしよう',
+    '#天才ファンサ職人': 'ハート・なげちゅー・指差し・バーンをそれぞれ5回以上決めよう',
     '#名前呼び対応': '名前呼びのファンサを1回以上決めよう',
     '#同担連番': '同担連番にファンサを1回以上決めよう',
-    '#双眼鏡見えてる？': '双眼鏡ファンサを1回以上決めよう',
+    '#双眼鏡ロックオン': '双眼鏡ファンサを1回以上決めよう',
+    '#認知ありがとう': 'アリーナの「認知」うちわに1回以上ファンサしよう',
     '#カメラ目線': 'カメラ目線ファンサを1回以上決めよう',
     '#メンバー絡み': 'メンバー絡みファンサを1回以上決めよう',
-    '#プロポーズ成功': 'プロポーズうちわを1回以上決めよう',
+    '#不仲説': 'メンバーとの肩組みを無視してみよう',
+    '#プロポーズ成功': 'ファンサ済みのファンを3回タップしてプロポーズしよう',
     '#ノーミス完走': 'ファンサ10回以上で他担・コロペン誤爆ゼロで完走しよう',
     '#他担狩り': '他担に1回以上誤爆してみよう',
     '#コロペン最悪': 'コロペン（メンカラペンライト＋他メンうちわ）に1回以上誤爆してみよう'
   };
+  function getTagIconSvg(tag, unlocked) {
+    if (!unlocked) {
+      return `<svg viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="22" fill="#0f172a" stroke="#475569" stroke-width="2" stroke-dasharray="4 3"/>
+        <text x="32" y="41" text-anchor="middle" font-size="28" font-weight="900" fill="#64748b" font-family="sans-serif">?</text>
+      </svg>`;
+    }
+    const icons = {
+      '#天才ハートキラー': `<path d="M32 50 C14 38, 12 20, 23 19 C28 19, 31 23, 32 26 C33 23, 36 19, 41 19 C52 20, 50 38, 32 50 Z" fill="#f472b6" stroke="#fde047" stroke-width="2"/>`,
+      '#キュートなキス顔': `<path d="M14 33 Q23 22, 32 28 Q41 22, 50 33 Q41 44, 32 41 Q23 44, 14 33 Z" fill="#ff6b9d" stroke="#fbcfe8" stroke-width="1.8"/><path d="M46 14c-1.5-2-4.5-.8-3 2l3 3 3-3c1.5-2.8-1.5-4-3-2z" fill="#fde047"/>`,
+      '#見つける天才': `<polygon points="32,8 37,25 54,25 40,35 45,52 32,42 19,52 24,35 10,25 27,25" fill="#fde047" stroke="#fb923c" stroke-width="2"/>`,
+      '#天才スナイパー': `<circle cx="32" cy="32" r="18" fill="none" stroke="#fde047" stroke-width="2.6"/><circle cx="32" cy="32" r="8" fill="#38d9a9"/><line x1="32" y1="8" x2="32" y2="18" stroke="#fde047" stroke-width="2.6"/><line x1="32" y1="46" x2="32" y2="56" stroke="#fde047" stroke-width="2.6"/><line x1="8" y1="32" x2="18" y2="32" stroke="#fde047" stroke-width="2.6"/><line x1="46" y1="32" x2="56" y2="32" stroke="#fde047" stroke-width="2.6"/>`,
+      '#天才ファンサ職人': `<path d="M14 46 L12 22 L24 31 L32 14 L40 31 L52 22 L50 46 Z" fill="#fde047" stroke="#b45309" stroke-width="2" stroke-linejoin="round"/><circle cx="32" cy="36" r="3.4" fill="#ef4444"/>`,
+      '#名前呼び対応': `<path d="M14 18 H50 V40 H30 L20 50 V40 H14 Z" fill="#339af0" stroke="#e7f5ff" stroke-width="2" stroke-linejoin="round"/><circle cx="24" cy="29" r="2.5" fill="#fff"/><circle cx="32" cy="29" r="2.5" fill="#fff"/><circle cx="40" cy="29" r="2.5" fill="#fff"/>`,
+      '#同担連番': `<rect x="12" y="18" width="18" height="24" rx="8" fill="#181824" stroke="#fde047" stroke-width="2.2"/><rect x="34" y="18" width="18" height="24" rx="8" fill="#181824" stroke="#fde047" stroke-width="2.2"/><line x1="21" y1="42" x2="21" y2="52" stroke="#fde047" stroke-width="3"/><line x1="43" y1="42" x2="43" y2="52" stroke="#fde047" stroke-width="3"/>`,
+      '#双眼鏡ロックオン': `<rect x="10" y="22" width="18" height="20" rx="6" fill="#334155" stroke="#fde047" stroke-width="2.2"/><rect x="36" y="22" width="18" height="20" rx="6" fill="#334155" stroke="#fde047" stroke-width="2.2"/><line x1="28" y1="30" x2="36" y2="30" stroke="#fde047" stroke-width="3"/><circle cx="19" cy="32" r="4" fill="#7dd3fc"/><circle cx="45" cy="32" r="4" fill="#7dd3fc"/>`,
+      '#認知ありがとう': `<circle cx="32" cy="32" r="20" fill="#1e293b" stroke="#38d9a9" stroke-width="2.4"/><path d="M18 32 Q32 16 46 32 Q32 48 18 32 Z" fill="#f8fafc" stroke="#38d9a9" stroke-width="2"/><circle cx="32" cy="32" r="6" fill="#38d9a9"/><circle cx="34" cy="30" r="2" fill="#ffffff"/>`,
+      '#カメラ目線': `<rect x="12" y="20" width="40" height="28" rx="6" fill="#1e293b" stroke="#fde047" stroke-width="2.2"/><circle cx="32" cy="34" r="8" fill="#38bdf8" stroke="#fff" stroke-width="2"/><rect x="24" y="14" width="16" height="6" rx="2" fill="#fde047"/>`,
+      '#メンバー絡み': `<circle cx="23" cy="24" r="8" fill="#f8fafc"/><circle cx="41" cy="24" r="8" fill="#f8fafc"/><path d="M12 50 C12 36, 34 36, 34 50 Z" fill="#f8fafc"/><path d="M30 50 C30 36, 52 36, 52 50 Z" fill="#f8fafc"/>`,
+      '#不仲説': `<circle cx="18" cy="25" r="7" fill="#cbd5e1"/><circle cx="46" cy="25" r="7" fill="#cbd5e1"/><path d="M8 50 C8 38, 28 38, 28 50 Z" fill="#94a3b8"/><path d="M36 50 C36 38, 56 38, 56 50 Z" fill="#94a3b8"/><path d="M30 14 L34 26 L29 30 L34 44" stroke="#ff5c77" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+      '#プロポーズ成功': `<circle cx="32" cy="36" r="14" fill="none" stroke="#ffd43b" stroke-width="5"/><polygon points="32,8 42,18 32,26 22,18" fill="#7dd3fc" stroke="#fff" stroke-width="1.6"/>`,
+      '#ノーミス完走': `<circle cx="32" cy="32" r="22" fill="none" stroke="#c084fc" stroke-width="3"/><polygon points="32,12 36,24 49,24 38,32 42,45 32,37 22,45 26,32 15,24 28,24" fill="#fef08a" stroke="#fde047" stroke-width="1.5"/>`,
+      '#他担狩り': `<path d="M18 18 L46 46 M46 18 L18 46" stroke="#ff5c77" stroke-width="6" stroke-linecap="round"/>`,
+      '#コロペン最悪': `<rect x="25" y="14" width="14" height="32" rx="7" fill="#339af0" stroke="#ff5c77" stroke-width="2.5"/><rect x="27" y="42" width="10" height="8" rx="2" fill="#e2e8f0"/><line x1="16" y1="16" x2="48" y2="48" stroke="#ff5c77" stroke-width="3.5" stroke-linecap="round"/>`
+    };
+    const inner = icons[tag] || `<circle cx="32" cy="32" r="12" fill="#fde047"/>`;
+    return `<svg viewBox="0 0 64 64" aria-hidden="true">${inner}</svg>`;
+  }
+
+  let selectedDexTag = null;
   function loadDexTags() {
     try {
       const raw = localStorage.getItem(DEX_STORAGE_KEY);
       const arr = raw ? JSON.parse(raw) : [];
-      return Array.isArray(arr) ? arr : [];
+      return Array.isArray(arr) ? arr.filter(t => DEX_TAG_SET.has(t)) : [];
     } catch (e) { return []; }
   }
   function saveDexTags(newTags) {
     try {
       const set = new Set(loadDexTags());
-      (newTags || []).forEach(t => { if (t) set.add(t); });
+      (newTags || []).forEach(t => { if (t && DEX_TAG_SET.has(t)) set.add(t); });
       localStorage.setItem(DEX_STORAGE_KEY, JSON.stringify([...set]));
     } catch (e) {}
   }
@@ -1249,46 +1532,85 @@
     const grid = document.getElementById('dexGrid');
     const prog = document.getElementById('dexProgress');
     const hintBox = document.getElementById('dexHintBox');
-    if (hintBox) hintBox.textContent = '未獲得の「？？？」をタップするとヒントが出るよ';
     if (prog) prog.textContent = `${unlocked.size} / ${ALL_DEX_TAGS.length} 獲得`;
     if (grid) {
-      grid.innerHTML = ALL_DEX_TAGS.map(tag => {
+      grid.innerHTML = '';
+      ALL_DEX_TAGS.forEach(tag => {
         const isOn = unlocked.has(tag);
-        const label = isOn ? tag : '？？？';
-        const hint = DEX_HINTS[tag] || 'たくさんファンサしてみよう';
-        return `<button type="button" class="dex-chip ${isOn ? 'unlocked' : ''}" data-hint="${hint}" data-unlocked="${isOn ? '1' : '0'}">${label}</button>`;
-      }).join('');
-      grid.querySelectorAll('.dex-chip').forEach(btn => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'dex-medal' + (isOn ? ' unlocked' : '') + (selectedDexTag === tag ? ' selected' : '');
+        btn.setAttribute('aria-label', isOn ? tag : '未獲得ハッシュタグ');
+        btn.innerHTML = getTagIconSvg(tag, isOn);
         btn.addEventListener('click', () => {
-          const isOn = btn.dataset.unlocked === '1';
-          if (!hintBox) return;
-          hintBox.textContent = isOn ? `${btn.textContent}：獲得済み！` : `ヒント：${btn.dataset.hint}`;
+          selectedDexTag = (selectedDexTag === tag) ? null : tag;
+          renderDexModal();
         });
+        grid.appendChild(btn);
       });
+    }
+    if (hintBox) {
+      if (!selectedDexTag) {
+        hintBox.className = 'dex-detail empty';
+        hintBox.textContent = 'アイコンをタップすると詳細・ヒントを表示';
+      } else {
+        const isOn = unlocked.has(selectedDexTag);
+        const hint = DEX_HINTS[selectedDexTag] || 'たくさんファンサしてみよう';
+        hintBox.className = 'dex-detail';
+        hintBox.innerHTML = `${getTagIconSvg(selectedDexTag, isOn)}
+          <div class="dex-detail-body">
+            <div class="dex-detail-title">${isOn ? selectedDexTag : '？？？'}</div>
+            <div class="dex-detail-desc ${isOn ? 'unlocked' : ''}">${isOn ? '獲得済み！' : `ヒント：${hint}`}</div>
+          </div>`;
+      }
     }
   }
 
   const rankingModal = document.getElementById('rankingModal');
   const dexModal = document.getElementById('dexModal');
+  const helpModal = document.getElementById('helpModal');
   function setModalOpen(modalName, open) {
     if (rankingModal) rankingModal.classList.toggle('open', modalName === 'ranking' && !!open);
     if (dexModal) dexModal.classList.toggle('open', modalName === 'dex' && !!open);
+    if (helpModal) helpModal.classList.toggle('open', modalName === 'help' && !!open);
     if (open && modalName === 'ranking') renderRanking();
-    if (open && modalName === 'dex') renderDexModal();
+    if (open && modalName === 'dex') { selectedDexTag = null; renderDexModal(); }
   }
 
   let audioCtx = null;
   let bgmTimer = null;
   let bgmStep = 0;
   let lastBeatAt = 0;
+  let isMuted = false;
+
+  const muteBtn = document.getElementById('muteBtn');
+  const helpBtn = document.getElementById('helpBtn');
+  function updateMuteBtn() {
+    if (!muteBtn) return;
+    muteBtn.textContent = isMuted ? '🔇' : '♪';
+    muteBtn.classList.toggle('muted', isMuted);
+  }
+  function toggleMute() {
+    isMuted = !isMuted;
+    updateMuteBtn();
+    try {
+      if (audioCtx) {
+        if (isMuted && audioCtx.state === 'running') audioCtx.suspend();
+        else if (!isMuted && audioCtx.state === 'suspended') audioCtx.resume();
+      }
+    } catch (e) {}
+  }
 
   function ensureAudio() {
+    if (isMuted) return;
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') audioCtx.resume();
   }
   function beep(freq, dur=0.09, type='sine', vol=0.11, slide=0) {
+    if (isMuted) return;
     try {
       ensureAudio();
+      if (!audioCtx) return;
       const o = audioCtx.createOscillator();
       const g = audioCtx.createGain();
       o.type = type;
@@ -1301,8 +1623,10 @@
     } catch(e){}
   }
   function playClap(vol=0.04) {
+    if (isMuted) return;
     try {
       ensureAudio();
+      if (!audioCtx) return;
       const dur = 0.055;
       const bufSize = Math.floor(audioCtx.sampleRate * dur);
       const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
@@ -1322,8 +1646,10 @@
     } catch(e){}
   }
   function playCheer() {
+    if (isMuted) return;
     try {
       ensureAudio();
+      if (!audioCtx) return;
       const dur = 0.42;
       const bufferSize = Math.floor(audioCtx.sampleRate * dur);
       const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
@@ -1457,11 +1783,11 @@
   }
 
   const UCHIWA_TYPES = [
-    { id:'wink', label:'ウインク', singOk:true, buddyOk:true },
-    { id:'point', label:'指差し', singOk:true, buddyOk:true },
-    { id:'bang', label:'バーン', singOk:true, buddyOk:true },
-    { id:'kiss', label:'なげちゅー', singOk:false, buddyOk:false },
-    { id:'heart', label:'ハート', singOk:false, buddyOk:false }
+    { id:'wink', label:'ウインク' },
+    { id:'point', label:'指差し' },
+    { id:'bang', label:'バーン' },
+    { id:'kiss', label:'なげちゅー' },
+    { id:'heart', label:'ハート' }
   ];
   const TWO_REN_WORDS = [['今日も', '最高！'], ['上の方', '見て！'], ['世界一', '好き！'], ['一生', '推す！']];
   const OTAKU_SCREAMS = [
@@ -1539,6 +1865,7 @@
     setModalOpen(null, false);
     Object.values(screens).forEach(s => s.classList.remove('active'));
     screens[n].classList.add('active');
+    if (helpBtn) helpBtn.style.display = (n === 'title') ? 'flex' : 'none';
     if (n === 'title') { startTitleFall(); setTimeout(() => startTitleIdolLoop(), 30); }
     else stopTitleFall();
   };
@@ -1578,9 +1905,6 @@
     applyColorTheme(next);
   };
   let blondeHair = false;
-  function getHairColor() {
-    return blondeHair ? '#f6d365' : '#161826';
-  }
   function applyColorTheme(c) {
     selectedColor = c;
     document.documentElement.style.setProperty('--mc', c.hex);
@@ -1626,7 +1950,6 @@
   const danmakuLayer = document.getElementById('danmakuLayer');
   const resultSpotlightLayer = document.getElementById('resultSpotlightLayer');
   const resultSparkleLayer = document.getElementById('resultSparkleLayer');
-  const timerVal = document.getElementById('timerVal');
   const scoreVal = document.getElementById('scoreVal');
   const comboVal = document.getElementById('comboVal');
   const balanceKnob = document.getElementById('balanceKnob');
@@ -1636,7 +1959,6 @@
   const sabiBarPill = document.getElementById('sabiBarPill');
   const singBarPill = document.getElementById('singBarPill');
   const buddyBarPill = document.getElementById('buddyBarPill');
-  const camBtnBottom = document.getElementById('camBtnBottom');
   const buddyPrompt = document.getElementById('buddyPrompt');
   const appEl = document.getElementById('app');
   const ringOverlay = document.getElementById('ringOverlay');
@@ -1733,14 +2055,15 @@
     stopResultSparkles();
     if (rank === 'SSS') resultSpotlightLayer.style.display = 'block';
     let config = null;
-    if (rank === 'SSS') config = { count: 2, interval: 680, syms: ['★', '✦', '♡'], sizeMin: 12, sizeMax: 18 };
-    else if (rank === 'SS') config = { count: 2, interval: 820, syms: ['★', '✦'], sizeMin: 11, sizeMax: 16 };
-    else if (rank === 'S') config = { count: 1, interval: 960, syms: ['✦', '♡'], sizeMin: 10, sizeMax: 14 };
+    if (rank === 'SSS') config = { count: 4, interval: 520, syms: ['★', '✦', '♡', '👑'], sizeMin: 13, sizeMax: 19 };
+    else if (rank === 'SS') config = { count: 3, interval: 680, syms: ['★', '✦', '♡'], sizeMin: 12, sizeMax: 17 };
+    else if (rank === 'S') config = { count: 2, interval: 840, syms: ['✦', '♡'], sizeMin: 10, sizeMax: 15 };
+    else if (rank === 'A') config = { count: 1, interval: 1100, syms: ['✦'], sizeMin: 10, sizeMax: 13 };
     if (!config) return;
 
     const palette = [selectedColor.hex, '#ffd43b', '#ffffff', '#ff85b3', '#74c0fc', '#b197fc'];
     const spawnBatch = () => {
-      if (resultSparkleLayer.children.length > 70) return;
+      if (resultSparkleLayer.children.length > 75) return;
       for (let i = 0; i < config.count; i++) {
         const el = document.createElement('div');
         el.className = 'res-sparkle';
@@ -1835,7 +2158,6 @@
     domeViewport.appendChild(el);
     setTimeout(() => el.remove(), 820);
   }
-
 
   function renderCrowdBackground(w, h, side, progress) {
     domeCtx.clearRect(0, 0, w, h);
@@ -1958,13 +2280,13 @@
         if (pairConfigs.some(pc => side === pc.side && yPct === pc.row && (c === pc.col || c === pc.col + 1))) continue;
         if (side === 'stand' && bonusCols.includes(c) && bonusRowMap[c] === yPct) {
           const worldT = -0.02 + c * colStep + staggerOffset;
-          createFanNode({ side:'stand', worldT, yPct, is2F:true, u:{ id:'bonus', label:'双眼鏡見て!', singOk:true, buddyOk:true }, isWrong:false, penColor:selectedColor, type:'bonus' });
+          createFanNode({ side:'stand', worldT, yPct, is2F:true, u:{ id:'bonus', label:'双眼鏡越し' }, isWrong:false, penColor:selectedColor, type:'bonus' });
           prevMine = true;
           continue;
         }
         if (side === 'arena' && arenaNinchiCols.includes(c) && arenaNinchiRowMap[c] === yPct) {
           const worldT = -0.02 + c * colStep + staggerOffset;
-          createFanNode({ side:'arena', worldT, yPct, is2F:false, u:{ id:'ninchi', label:'認知', singOk:true, buddyOk:true }, isWrong:false, penColor:selectedColor, type:'bonus' });
+          createFanNode({ side:'arena', worldT, yPct, is2F:false, u:{ id:'ninchi', label:'認知' }, isWrong:false, penColor:selectedColor, type:'bonus' });
           prevMine = true;
           continue;
         }
@@ -1973,13 +2295,11 @@
         prevUchiwaId = u.id;
         const penColor = (side === 'arena' && c % 2 === 0 && !prevMine) ? selectedColor : pickSpreadColor(side, c, prevMine);
         let isWrong = penColor.name !== selectedColor.name;
-        let isCoropen = false;
         if (!isWrong && Math.random() < 0.10) {
-          isCoropen = true;
           isWrong = true;
           const altPool = wrongPool.length ? wrongPool : COLORS.filter(c => c.name !== selectedColor.name);
           const uchiwaColor = altPool[Math.floor(Math.random() * altPool.length)];
-          const uCoropen = { id: 'wink', label: 'ウインク', singOk: true, buddyOk: true };
+          const uCoropen = { id: 'wink', label: 'ウインク' };
           prevMine = false;
           const node = createFanNode({ side, worldT, yPct, is2F, u: uCoropen, isWrong: true, isCoropen: true, penColor: selectedColor, type:'normal' });
           if (node && node.el) {
@@ -1989,7 +2309,7 @@
               const uchiwaEl = propRow.querySelector('.round-uchiwa');
               if (uchiwaEl) {
                 uchiwaEl.style.borderColor = uchiwaColor.hex;
-                uchiwaEl.style.color = uchiwaColor.hex;
+                uchiwaEl.style.color = '#ffffff';
               }
             }
           }
@@ -2010,8 +2330,8 @@
 
       const container = document.createElement('div');
       container.className = 'pair-container';
-      createFanNode({ side: pc.side, worldT: pairT, yPct: pc.row, is2F:false, u:{ id:'pair', label: words[0], singOk:true, buddyOk:true }, isWrong:false, penColor:selectedColor, type:'pair', pairId: pc.id, parent: container });
-      createFanNode({ side: pc.side, worldT: pairT, yPct: pc.row, is2F:false, u:{ id:'pair', label: words[1], singOk:true, buddyOk:true }, isWrong:false, penColor:selectedColor, type:'pair', pairId: pc.id, parent: container });
+      createFanNode({ side: pc.side, worldT: pairT, yPct: pc.row, is2F:false, u:{ id:'pair', label: words[0] }, isWrong:false, penColor:selectedColor, type:'pair', pairId: pc.id, parent: container });
+      createFanNode({ side: pc.side, worldT: pairT, yPct: pc.row, is2F:false, u:{ id:'pair', label: words[1] }, isWrong:false, penColor:selectedColor, type:'pair', pairId: pc.id, parent: container });
       fanLayer.appendChild(container);
       state.pairEls.push({ side: pc.side, worldT: pairT, yPct: pc.row, el: container });
     });
@@ -2021,30 +2341,24 @@
     const variant = randomVariant();
     const el = document.createElement('div');
     let cls = 'fan-node';
-    if (cfg.type === 'bonus') cls += ' bonus special-bubble';
-    if (cfg.type === 'pair') cls += ' pair-glow special-bubble';
-    if (cfg.type === 'call') cls += ' call-mine special-bubble';
+    if (cfg.type === 'bonus') cls += ' bonus';
+    if (cfg.type === 'pair') cls += ' pair-glow';
+    if (cfg.type === 'call') cls += ' call-mine';
     el.className = cls;
 
-    const accentHex = cfg.isWrong ? cfg.penColor.hex : selectedColor.hex;
-    let tagHtml = '';
-    if (cfg.type === 'bonus') tagHtml = '<span class="u-tag">+800</span>';
-    else if (cfg.type === 'pair') tagHtml = '<span class="u-tag pink">2連</span>';
-    else if (cfg.type === 'call') tagHtml = '<span class="u-tag">+500</span>';
-
     const isSpecial = (cfg.type === 'bonus' || cfg.type === 'pair' || cfg.type === 'call');
-    const propsHtml = isSpecial
-      ? `<div class="uchiwa-sign" style="border-color:#ffd43b; color:#ffd43b;">${tagHtml}${cfg.u.label}</div>
-         <div class="fan-props-row" style="--prop-accent:#ffd43b;">
-           <div class="hand-penlight" style="background:${cfg.penColor.hex}; box-shadow:0 0 10px ${cfg.penColor.hex};"></div>
-         </div>`
-      : `<div class="fan-props-row" style="--prop-accent:${accentHex};">
-           <div class="round-uchiwa"><span>${cfg.u.label}</span></div>
-           <div class="hand-penlight" style="background:${cfg.penColor.hex}; box-shadow:0 0 10px ${cfg.penColor.hex};"></div>
-         </div>`;
+    const accentHex = isSpecial ? selectedColor.hex : (cfg.isWrong ? cfg.penColor.hex : selectedColor.hex);
+    const penHex = (cfg.type === 'pair' || isSpecial) ? selectedColor.hex : cfg.penColor.hex;
 
-    el.innerHTML = `<div class="fan-wrap">${propsHtml}${buildFanSvg(variant, cfg.penColor.hex, false, cfg.type==='bonus')}</div>`;
-    const fanObj = { ...cfg, variant, done:false, extraTaps:0, proposeDone:false, visible:false, el };
+    const pairTagHtml = (cfg.type === 'pair') ? '<span class="u-tag">2連</span>' : '';
+
+    const propsHtml = `<div class="fan-props-row" style="--prop-accent:${accentHex};">
+      <div class="round-uchiwa">${pairTagHtml}<span>${cfg.u.label}</span></div>
+      <div class="hand-penlight" style="background:${penHex}; box-shadow:0 0 10px ${penHex};"></div>
+    </div>`;
+
+    el.innerHTML = `<div class="fan-wrap">${buildFanSvg(variant, penHex, false, cfg.type==='bonus')}${propsHtml}</div>`;
+    const fanObj = { ...cfg, variant, penColor: { ...cfg.penColor, hex: penHex }, done:false, extraTaps:0, proposeDone:false, visible:false, el };
     el.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); onFanTap(fanObj); });
     if (cfg.parent) cfg.parent.appendChild(el);
     else { fanLayer.appendChild(el); state.fans.push(fanObj); }
@@ -2068,13 +2382,12 @@
       if (rel < -limit || rel > limit) {
         f.el.style.display = 'none';
         f.visible = false;
-        // 画面外に出たファンサ済みの通常ファンは、2周目に流れてこないように未ファンサ状態へリセット
         if (f.type === 'normal' && f.done && !f.proposeDone) {
           f.done = false;
           f.extraTaps = 0;
-          f.el.classList.remove('done', 'wrong-done', 'special-bubble', 'propose-mode');
+          f.el.classList.remove('done', 'wrong-done', 'propose-mode');
           const accentHex = f.isWrong ? f.penColor.hex : selectedColor.hex;
-          f.el.innerHTML = `<div class="fan-wrap"><div class="fan-props-row" style="--prop-accent:${accentHex};"><div class="round-uchiwa"><span>${f.u.label}</span></div><div class="hand-penlight" style="background:${f.penColor.hex}; box-shadow:0 0 10px ${f.penColor.hex};"></div></div>${buildFanSvg(f.variant, f.penColor.hex, false, false)}</div>`;
+          f.el.innerHTML = `<div class="fan-wrap">${buildFanSvg(f.variant, f.penColor.hex, false, false)}<div class="fan-props-row" style="--prop-accent:${accentHex};"><div class="round-uchiwa"><span>${f.u.label}</span></div><div class="hand-penlight" style="background:${f.penColor.hex}; box-shadow:0 0 10px ${f.penColor.hex};"></div></div></div>`;
         }
         continue;
       }
@@ -2088,13 +2401,14 @@
     }
     for (const [, items] of byRow.entries()) {
       items.sort((a, b) => a.sx - b.sx);
-      let lastX = -999;
       for (const item of items) {
-        if (item.sx - lastX < 24 * item.scale && item.f.type === 'normal') { item.f.el.style.display = 'none'; item.f.visible = false; continue; }
-        lastX = item.sx;
         item.f.el.style.display = 'flex'; item.f.el.style.opacity = '1'; item.f.visible = true;
         item.f.el.style.left = `${item.sx}px`; item.f.el.style.top = `${item.sy}px`;
-        item.f.el.style.zIndex = Math.round(item.f.yPct * 10) + (item.f.type === 'bonus' || item.f.type === 'call' ? 500 : 0);
+        if (item.f.done) {
+          item.f.el.style.zIndex = 1;
+        } else {
+          item.f.el.style.zIndex = Math.round(item.f.yPct * 10) + (item.f.type === 'bonus' || item.f.type === 'call' ? 40 : 0);
+        }
         item.f.el.style.transform = `translate(-50%, -100%) scale(${item.scale.toFixed(2)})`;
       }
     }
@@ -2104,7 +2418,7 @@
       if (rel < -pairLimit || rel > pairLimit) { p.el.style.display = 'none'; continue; }
       p.el.style.display = 'flex'; p.el.style.opacity = '1';
       p.el.style.left = `${Math.round(w * (0.5 + rel))}px`; p.el.style.top = `${Math.round(h * (p.yPct / 100))}px`;
-      p.el.style.zIndex = 1200;
+      p.el.style.zIndex = Math.round(p.yPct * 10) + 50;
     }
   }
 
@@ -2124,25 +2438,25 @@
     if (fan.done && !fan.isWrong) {
       if (state.proposeUsed) return;
       fan.extraTaps++;
-      if (fan.extraTaps === 3) {
-        el.classList.add('propose-mode', 'special-bubble');
-        const signEl = el.querySelector('.uchiwa-sign');
+      if (fan.extraTaps === 2) {
+        el.classList.add('propose-mode');
+        const signEl = el.querySelector('.round-uchiwa, .uchiwa-sign');
         if (signEl) {
           signEl.textContent = 'プロポーズして';
         } else {
-          el.innerHTML = `<div class="fan-wrap">${buildFanSvg(fan.variant, fan.penColor.hex, false, false)}<div class="uchiwa-sign" style="margin-top:-6px; margin-bottom:0; pointer-events:none; opacity:0.92;">プロポーズして</div></div>`;
+          el.innerHTML = `<div class="fan-wrap">${buildFanSvg(fan.variant, fan.penColor.hex, false, false)}<div class="fan-props-row"><div class="round-uchiwa"><span>プロポーズして</span></div></div></div>`;
         }
         beep(880, 0.08, 'sine', 0.1);
-      } else if (fan.extraTaps >= 5) {
+      } else if (fan.extraTaps >= 3) {
         state.proposeUsed = true; fan.proposeDone = true;
-        el.classList.add('propose-done', 'special-bubble'); el.classList.remove('propose-mode');
-        const signEl = el.querySelector('.uchiwa-sign');
+        el.classList.add('propose-done'); el.classList.remove('propose-mode');
+        const signEl = el.querySelector('.round-uchiwa, .uchiwa-sign');
         if (signEl) {
           signEl.textContent = '一生推す!';
         } else {
-          el.innerHTML = `<div class="fan-wrap">${buildFanSvg(fan.variant, fan.penColor.hex, true, false)}<div class="uchiwa-sign" style="margin-top:-6px; margin-bottom:0; pointer-events:none; opacity:0.92;">一生推す!</div></div>`;
+          el.innerHTML = `<div class="fan-wrap">${buildFanSvg(fan.variant, fan.penColor.hex, true, false)}<div class="fan-props-row"><div class="round-uchiwa"><span>一生推す!</span></div></div></div>`;
         }
-        state.score += 1100; state.stats.proposeOk++;
+        state.score += 600; state.stats.proposeOk++;
         state.combo++; comboPop(state.combo, cx, cy);
         sfx.propose(); spawnBurst(cx, cy); spawnSparkleShower(22, true);
         ringOverlay.style.display = 'flex';
@@ -2154,76 +2468,81 @@
 
     if (fan.done) return;
 
-    // 名前呼びは強制力なし（好きなファンをタップ可能）
+    const isRiskMode = (state.singing > 0 || state.buddyActive > 0);
 
-    if (fan.type === 'normal') {
-      if (state.buddyActive > 0 && !fan.u.buddyOk) { state.score -= 200; state.combo = 0; updateAmbientSparkles(0, state.sabiActive); floatText('肩組み中NG！', cx, cy, '#ff5c77'); return; }
-      if (state.singing > 0 && !fan.u.singOk) { state.score -= 150; state.combo = 0; updateAmbientSparkles(0, state.sabiActive); floatText('歌唱中NG！', cx, cy, '#ff5c77'); return; }
-    }
-
+    // 誤爆時の処理（フィーバー中も等倍減点）
     if (fan.isWrong) {
-      const labelTxt = fan.isCoropen ? 'コロペン' : '他担でした';
-      const floatTxt = fan.isCoropen ? 'コロペン誤爆！' : '他担に誤爆！';
-      fan.done = true; el.classList.add('wrong-done', 'special-bubble');
-      el.innerHTML = `<div class="fan-wrap">${buildFanSvg(fan.variant, fan.penColor.hex, false, false)}<div class="uchiwa-sign" style="margin-top:-6px; margin-bottom:0; pointer-events:none; opacity:0.92;">${labelTxt}</div></div>`;
-      const pen = (state.festivalActive > 0) ? 180 : 360;
-      state.score -= pen; state.combo = 0; updateAmbientSparkles(0, state.sabiActive); state.stats.wrongFan++;
+      const labelTxt = fan.isCoropen ? 'コロペン' : '誤爆!';
+      const floatTxt = fan.isCoropen ? 'コロペン誤爆！' : '誤爆！';
+      fan.done = true; el.classList.add('wrong-done');
+      el.innerHTML = `<div class="fan-wrap">${buildFanSvg(fVariantSafe(fan), fan.penColor.hex, false, false)}<div class="fan-props-row"><div class="round-uchiwa"><span>${labelTxt}</span></div></div></div>`;
+      const basePen = 180;
+      const pen = isRiskMode ? basePen * 2 : basePen;
+      state.score -= pen;
+      state.combo = 0;
+      state.hasMistake = true;
+      updateAmbientSparkles(0, state.sabiActive);
+      state.stats.wrongFan++;
       if (fan.isCoropen) state.stats.coropenOk++;
-      floatText(floatTxt, cx, cy, '#ff5c77'); return;
+      floatText(floatTxt, cx, cy, '#ff5c77');
+      return;
     }
 
-    fan.done = true; el.classList.add('done', 'special-bubble'); el.classList.remove('bonus', 'pair-glow', 'call-mine');
-    el.querySelector('.fan-wrap').innerHTML = `${buildFanSvg(fan.variant, fan.penColor.hex, true, false)}<div class="uchiwa-sign" style="margin-top:-6px; margin-bottom:0; pointer-events:none; opacity:0.92;">キャーッ!</div>`;
+    fan.done = true; el.classList.add('done'); el.classList.remove('bonus', 'pair-glow', 'call-mine');
+    el.querySelector('.fan-wrap').innerHTML = `${buildFanSvg(fan.variant, fan.penColor.hex, true, false)}<div class="fan-props-row"><div class="round-uchiwa"><span>キャーッ!</span></div></div>`;
 
     state.combo++;
     comboPop(state.combo, cx, cy);
     updateAmbientSparkles(state.combo, state.sabiActive || state.festivalActive > 0);
 
-    const mult = Math.min(1.65, 1 + state.combo * 0.045);
-    const sabiMult = state.sabiActive ? 1.85 : 1.0;
-    const festivalMult = state.festivalActive > 0 ? 1.65 : 1.0;
-    const sniperBonus = (fan.type === 'bonus' || fan.type === 'call' || fan.type === 'pair') ? 1.25 : 1.0;
-    const basePts = fan.type === 'bonus' ? 620 : (fan.type === 'call' ? 440 : (fan.is2F ? 330 : 130));
-    let pts = Math.round(basePts * mult * sabiMult * festivalMult * sniperBonus);
-    let msg = `+${pts}`;
+    // 現実味のあるスコア倍率
+    const mult = Math.min(1.25, 1 + state.combo * 0.015);
+    const sabiMult = state.sabiActive ? 1.3 : 1.0;
+    const festivalMult = state.festivalActive > 0 ? 1.3 : 1.0;
+    const modeMult = state.buddyActive > 0 ? 1.5 : (state.singing > 0 ? 1.1 : 1.0);
+    const sniperBonus = (fan.type === 'bonus' || fan.type === 'call' || fan.type === 'pair') ? 1.1 : 1.0;
+    const basePts = fan.type === 'bonus' ? 250 : (fan.type === 'call' ? 180 : (fan.is2F ? 130 : 60));
+    let pts = Math.round(basePts * mult * sabiMult * festivalMult * sniperBonus * modeMult);
+    let msg = '';
     let isBig = false;
 
     if (state.buddyActive > 0 && fan.u.id === 'wink') {
-      pts += 150; isBig = true; msg = `仲良しウインク!! +${pts}`;
+      pts += 150; isBig = true; msg = '仲良しウインク!!';
+      state.stats.buddyWinkOk = (state.stats.buddyWinkOk || 0) + 1;
       spawnDanmaku('肩組みウインク最強すぎる!!'); spawnSparkleShower(24, true);
     } else if (fan.type === 'bonus') {
       isBig = true;
       if (fan.u && fan.u.id === 'ninchi') {
         state.stats.ninchiOk = (state.stats.ninchiOk || 0) + 1;
         msg = 'いつもありがとう';
+        spawnDanmaku('あの子って認知？');
       } else {
         state.stats.bonusOk++;
         msg = '双眼鏡ボーナス!';
+        spawnDanmaku('2階まで見えてる!! 泣いた');
       }
-      addFever(44); spawnDanmaku('2階まで見えてる!! 泣いた'); spawnSparkleShower(28, true);
+      addFever(44); spawnSparkleShower(28, true);
     } else if (fan.type === 'call') {
       state.activeCallFan = null; callAlert.style.display = 'none';
       badgeArena.style.display = 'none'; badgeStand.style.display = 'none';
-      state.stats.callOk++; isBig = true; msg = `振り向き成功 +${pts}!`;
+      state.stats.callOk++; isBig = true; msg = '振り向き成功!';
       spawnDanmaku(`${selectedColor.name}くん振り向いたあああ!!`); spawnSparkleShower(24, true);
     } else if (fan.type === 'pair') {
       const p = state.pairs[fan.pairId]; p.tapped++;
       addFever(36);
       if (p.tapped >= 2) {
-        pts += Math.round(450 * sabiMult * (state.festivalActive > 0 ? 1.3 : 1.0)); isBig = true; state.stats.pairOk++;
+        pts += Math.round(250 * sabiMult * (state.festivalActive > 0 ? 1.15 : 1.0)); isBig = true; state.stats.pairOk++;
         msg = '2連うちわ回収!!'; spawnDanmaku('同担連番最高！'); spawnSparkleShower(32, true);
-      } else msg = `2連 1枚目! +${pts}`;
+      } else msg = '2連 1枚目!';
     } else {
       if (fan.is2F) isBig = true;
-      msg = `+${pts}` + (state.sabiActive ? ' (SABI!)' : ` (${state.combo}連!)`);
       spawnDanmaku(); spawnSparkleShower(fan.is2F || state.sabiActive ? 16 : 9, fan.is2F || state.sabiActive);
     }
 
-    // 音ハメ判定（拍の前後 95ms 以内）
     const beatDiff = Math.abs(performance.now() - lastBeatAt);
     const isOnBeat = lastBeatAt > 0 && (beatDiff <= 120 || Math.abs(beatDiff - 348) <= 120);
     if (isOnBeat) {
-      pts = Math.round(pts * 1.3);
+      pts = Math.round(pts * 1.15);
       isBig = true;
       sfx.onBeat();
       const ring = document.createElement('div');
@@ -2235,7 +2554,7 @@
       floatText('♪音ハメ!!', cx, cy - 34, '#74c0fc');
     }
 
-    state.score += Math.round(pts * 0.42);
+    state.score += pts;
     state.stats.ok++;
     addFever(9);
     if (fan.u && fan.u.id) state.fansaCounts[fan.u.id] = (state.fansaCounts[fan.u.id] || 0) + 1;
@@ -2246,14 +2565,13 @@
     if (prevSide === fan.side) {
       state.sameSideStreak = (state.sameSideStreak || 0) + 1;
     } else {
-      // 不満ゲージが ±2〜3 の間に反対側へファンサできたらご褒美
       if ((prevSide === 'stand' && prevBalance <= -2) || (prevSide === 'arena' && prevBalance >= 2)) {
-        state.score += 250;
+        state.score += 150;
         addFever(12);
-        floatText('気配り神対応！ +250', domeViewport.clientWidth / 2, domeViewport.clientHeight * 0.32, '#38d9a9');
+        floatText('気配り神対応！', domeViewport.clientWidth / 2, domeViewport.clientHeight * 0.32, '#38d9a9');
       } else if ((state.sameSideStreak || 0) >= 5) {
-        state.score += 180;
-        floatText('切り替え逆転ボーナス +180!', domeViewport.clientWidth / 2, domeViewport.clientHeight * 0.32, '#38d9a9');
+        state.score += 100;
+        floatText('切り替えボーナス！', domeViewport.clientWidth / 2, domeViewport.clientHeight * 0.32, '#38d9a9');
       }
       state.lastSide = fan.side;
       state.sameSideStreak = 1;
@@ -2261,16 +2579,18 @@
 
     if (fan.side === 'stand') {
       state.stats.standOk++; state.balance -= 1;
-      if (state.balance <= -4) { state.balance = 0; state.score -= 550; floatText('アリーナ側も見てあげて -550', domeViewport.clientWidth/2, domeViewport.clientHeight - 70, '#ff5c77'); }
+      if (state.balance <= -4) { state.balance = 0; state.score -= 220; floatText('アリーナ側も見てあげて', domeViewport.clientWidth/2, domeViewport.clientHeight - 70, '#ff5c77'); }
     } else {
       state.stats.arenaOk++; state.balance += 1;
-      if (state.balance >= 4) { state.balance = 0; state.score -= 550; floatText('スタンド側も見てあげて -550', domeViewport.clientWidth/2, domeViewport.clientHeight - 70, '#ff922b'); }
+      if (state.balance >= 4) { state.balance = 0; state.score -= 220; floatText('スタンド側も見てあげて', domeViewport.clientWidth/2, domeViewport.clientHeight - 70, '#ff922b'); }
     }
     updateBalanceUI();
 
     if (isBig) { sfx.bigHit(state.combo); if (fan.type === 'bonus' || fan.type === 'pair' || fan.type === 'call') triggerShake(); } else sfx.sparkle(state.combo);
-    if (fan.type !== 'normal') floatText(msg, cx, cy - 18, '#ffd43b');
+    if (msg) floatText(msg, cx, cy - 18, '#ffd43b');
   }
+
+  function fVariantSafe(fan) { return fan.variant || randomVariant(); }
 
   function setSide(newSide) {
     if (!state || !state.running || state.side === newSide) return;
@@ -2291,7 +2611,7 @@
     const fanObj = createFanNode({
       side: opp, worldT: Math.min(0.95, state.progress + 0.04),
       yPct: opp === 'stand' ? 49 : 58, is2F: opp === 'stand',
-      u: { id:'call', label: uchiwaLabel, singOk:true, buddyOk:true }, isWrong: false, penColor: selectedColor, type: 'call'
+      u: { id:'call', label: uchiwaLabel }, isWrong: false, penColor: selectedColor, type: 'call'
     });
     state.activeCallFan = fanObj;
     const callId = ++state.callSeq;
@@ -2306,21 +2626,21 @@
     try { setModalOpen(null, false); } catch(e) {}
     try { ensureAudio(); } catch(e) {}
     state = {
-      running: true, duration: 30.0, timeLeft: 30.0, progress: 0, side: 'stand',
+      running: true, duration: 33.3, timeLeft: 33.3, progress: 0, side: 'stand',
       score: 0, combo: 0, balance: 0, singing: 0, buddyActive: 0, buddyOffered: false,
       sabiWarned: false, sabiActive: false, fever: 0, festivalActive: 0, festivalTriggered: false,
       camTimer: 0, callTimer: 4.5, callSeq: 0, activeCallFan: null, eventCooldown: 3.4,
-      proposeUsed: false, scrollOffset: 0, curSpeedBoost: 1.0, lastSide: 'stand', sameSideStreak: 0,
+      proposeUsed: false, hasMistake: false, scrollOffset: 0, curSpeedBoost: 1.0, lastSide: 'stand', sameSideStreak: 0,
       encoreAnnounced: false, encoreActive: false, encoreUsed: false, fans: [], pairEls: [], pairs: {},
       fansaCounts: { heart:0, kiss:0, point:0, bang:0 },
-      stats: { ok:0, arenaOk:0, standOk:0, pairOk:0, callOk:0, bonusOk:0, ninchiOk:0, wrongFan:0, coropenOk:0, camOk:0, buddyOk:0, proposeOk:0 }
+      stats: { ok:0, arenaOk:0, standOk:0, pairOk:0, callOk:0, bonusOk:0, ninchiOk:0, wrongFan:0, coropenOk:0, camOk:0, buddyOk:0, buddyWinkOk:0, buddyIgnored:0, proposeOk:0 }
     };
     ambientSparkleLayer.innerHTML = ''; confettiLayer.innerHTML = ''; danmakuLayer.innerHTML = '';
     ringOverlay.style.display = 'none'; callAlert.style.display = 'none';
     badgeArena.style.display = 'none'; badgeStand.style.display = 'none';
     idleBarPill.style.display = 'none'; festivalBarPill.style.display = 'none'; sabiBarPill.style.display = 'none';
     singBarPill.style.display = 'none'; buddyBarPill.style.display = 'none';
-    camBtnBottom.style.display = 'none'; buddyPrompt.style.display = 'none';
+    buddyPrompt.style.display = 'none';
     const camAppealOverlay = document.getElementById('camAppealOverlay');
     if (camAppealOverlay) camAppealOverlay.style.display = 'none';
     btnArena.classList.remove('active'); btnStand.classList.add('active');
@@ -2367,8 +2687,6 @@
         floatText('アンコール突入！ +10s', domeViewport.clientWidth / 2, domeViewport.clientHeight * 0.34, '#ff6b9d');
       } else {
         state.timeLeft = 0;
-        const tv0 = document.getElementById('timerVal');
-        if (tv0) tv0.textContent = '0.0';
         domeViewport.classList.remove('mode-encore');
         finishGame();
         return;
@@ -2390,7 +2708,7 @@
     const h = domeCanvas.height = domeViewport.clientHeight || 420;
     const targetSpeedBoost = (state.sabiActive ? 1.38 : 1.0) * (state.festivalActive > 0 ? 1.32 : 1.0) * (state.combo >= 10 ? 1.15 : 1.0);
     state.curSpeedBoost = (state.curSpeedBoost || 1.0) + (targetSpeedBoost - (state.curSpeedBoost || 1.0)) * Math.min(1, dt * 2.5);
-    state.scrollOffset = (state.scrollOffset || 0) + dt * 0.045 * state.curSpeedBoost;
+    state.scrollOffset = (state.scrollOffset || 0) + dt * 0.0405 * state.curSpeedBoost;
     const bgProgress = (state.progress * 0.65 + (state.scrollOffset % 1) * 0.35);
     renderCrowdBackground(w, h, state.side, bgProgress);
     updateFanPositions();
@@ -2414,7 +2732,6 @@
       state.camTimer -= dt;
       if (state.camTimer <= 0) {
         state.camTimer = 0;
-        if (camBtnBottom) camBtnBottom.style.display = 'none';
         const cao = document.getElementById('camAppealOverlay');
         if (cao) cao.style.display = 'none';
       }
@@ -2426,7 +2743,15 @@
 
     if (!state.buddyOffered && (state.duration - state.timeLeft) >= 10.0 && state.singing <= 0 && state.camTimer <= 0) {
       state.buddyOffered = true; buddyPrompt.style.display = 'flex';
-      setTimeout(() => { if (buddyPrompt.style.display === 'flex') buddyPrompt.style.display = 'none'; }, 4000);
+      setTimeout(() => {
+        if (buddyPrompt.style.display === 'flex') {
+          buddyPrompt.style.display = 'none';
+          if (state && state.running) {
+            if (state.stats) state.stats.buddyIgnored = (state.stats.buddyIgnored || 0) + 1;
+            spawnDanmaku('ビジネス仲良し…？');
+          }
+        }
+      }, 4000);
       state.eventCooldown = 5.0;
     }
 
@@ -2460,8 +2785,6 @@
     singBarPill.style.display = isSing ? 'block' : 'none';
     buddyBarPill.style.display = isBuddy ? 'block' : 'none';
 
-    const tv = document.getElementById('timerVal');
-    if (tv) { tv.textContent = state.timeLeft.toFixed(1); tv.classList.toggle('urgent', state.timeLeft < 5); }
     scoreVal.textContent = state.score; comboVal.textContent = state.combo;
     loopId = requestAnimationFrame(gameLoop);
   }
@@ -2478,51 +2801,57 @@
     const prevScore = getLastScore();
     setLastScore(s);
 
-    const stats = state.stats || { ok:0, arenaOk:0, standOk:0, pairOk:0, callOk:0, bonusOk:0, wrongFan:0, coropenOk:0, camOk:0, buddyOk:0, proposeOk:0 };
+    const stats = state.stats || { ok:0, arenaOk:0, standOk:0, pairOk:0, callOk:0, bonusOk:0, ninchiOk:0, wrongFan:0, coropenOk:0, camOk:0, buddyOk:0, buddyWinkOk:0, buddyIgnored:0, proposeOk:0 };
     const effectiveScore = Math.max(0, s);
 
+    // 現実味のあるスコア帯に合わせたランクしきい値
     let rank = 'D';
-    if (effectiveScore >= 11200) rank = 'SSS';
-    else if (effectiveScore >= 8200) rank = 'SS';
-    else if (effectiveScore >= 5400) rank = 'S';
-    else if (effectiveScore >= 3200) rank = 'A';
-    else if (effectiveScore >= 1600) rank = 'B';
+    if (effectiveScore >= 10000) rank = 'SSS';
+    else if (effectiveScore >= 7500) rank = 'SS';
+    else if (effectiveScore >= 5500) rank = 'S';
+    else if (effectiveScore >= 3500) rank = 'A';
+    else if (effectiveScore >= 1800) rank = 'B';
     else if (effectiveScore >= 1) rank = 'C';
     const isHighRank = (rank === 'SSS' || rank === 'SS' || rank === 'S');
 
     let title = '『ただの移動・お散歩アイドル』';
-    if (!isHighRank && stats.ok === 0 && stats.wrongFan > 0) title = '『他担狩り・自担も見てあげて』';
+    if (!isHighRank && stats.ok === 0 && stats.wrongFan > 0) title = '『他担狩り・自分のファンも見てあげて』';
     else if (!isHighRank && stats.wrongFan >= 2) title = '『他担狩り・自分のファンも大切に』';
-    else if (rank === 'SSS') title = '『全方位キラー・神対応アイドル』';
-    else if (rank === 'SS') title = '『ときめき製造機・奇跡のファンサ職人』';
-    else if (rank === 'S') title = '『天井席もバッチリ・最強視力アイドル』';
-    else if (rank === 'A') title = '『笑顔がまぶしい愛されアイドル』';
-    else if (rank === 'B') title = '『まだまだこれから！成長中アイドル』';
-    else if (rank === 'C') title = '『省エネ運転・マイペースアイドル』';
+    else if (rank === 'SSS') title = '『上の方も見えてるよ・ファンサの神』';
+    else if (rank === 'SS') title = '『ときめききらめき・ファンサマシーン』';
+    else if (rank === 'S') title = '『最強視力・しごできアイドル』';
+    else if (rank === 'A') title = '『にこにこ笑顔・愛されアイドル』';
+    else if (rank === 'B') title = '『体力不足！？・成長中アイドル』';
+    else if (rank === 'C') title = '『虚空にファンサ！？・省エネアイドル』';
 
-    const isNoMiss = (stats.ok >= 10 && stats.wrongFan === 0 && (stats.coropenOk || 0) === 0);
+    const isNoMiss = (stats.ok >= 10 && !state.hasMistake && stats.wrongFan === 0 && (stats.coropenOk || 0) === 0);
     if (isNoMiss && isHighRank) {
-      title = '『完全無欠・ノーミス伝説アイドル』';
+      title = '『完全無欠☆アイドル』';
     }
+    lastResultShare = { colorName: selectedColor.name, title, score: s };
     saveRanking(`${selectedColor.name}くん`, s, title);
 
     let quoteHtml = '';
     if (stats.ok === 0 && stats.wrongFan > 0) {
-      quoteHtml = `本日の${selectedColor.name}くん、自担へのファンサは<span class="q-num">0回</span>なのに他担狩りだけキメてた…`;
+      quoteHtml = `本日の${selectedColor.name}くん、自分のファンへのファンサなし！他担狩りだけキメてた…かわいい子いたのかな…`;
     } else if (stats.ok === 0) {
-      quoteHtml = `本日の${selectedColor.name}くん、一度もファンサせず通り過ぎていきました…。`;
+      quoteHtml = `本日の${selectedColor.name}くん、一度もファンサせず通り過ぎていきました…`;
     } else {
       let stylePhrase = '視界狭め';
-      if (effectiveScore >= 11200) stylePhrase = '最強ファンサマシーン';
-      else if (effectiveScore >= 8200) stylePhrase = '今日も天才';
-      else if (effectiveScore >= 5400) stylePhrase = 'キラキラ笑顔';
-      else if (s >= 2800) stylePhrase = '元気いっぱい';
-      else if (s >= 1400) stylePhrase = 'ちょっとお疲れ';
+      if (effectiveScore >= 10000) stylePhrase = '最強ファンサマシーン';
+      else if (effectiveScore >= 7500) stylePhrase = '今日も天才';
+      else if (effectiveScore >= 5500) stylePhrase = 'キラキラ笑顔';
+      else if (s >= 3500) stylePhrase = '元気いっぱい';
+      else if (s >= 1800) stylePhrase = 'ちょっとお疲れ';
       quoteHtml = `本日の${selectedColor.name}くん、${stylePhrase}でファンサ<span class="q-num">${stats.ok}回</span>！`;
     }
 
     const repoCardEl = document.querySelector('.repo-card');
     if (repoCardEl) repoCardEl.classList.toggle('perfect-card', isNoMiss);
+    const nukiFrameEl = document.getElementById('nukiFrame');
+    if (nukiFrameEl) {
+      nukiFrameEl.className = `nuki-frame rank-${rank}` + (stats.proposeOk > 0 ? ' propose-glow' : '');
+    }
     const badgeEl = document.getElementById('resColorBadge');
     if (badgeEl) badgeEl.textContent = `終演後ライブレポ・メンカラ：${selectedColor.name}`;
     const rankEl = document.getElementById('resRank');
@@ -2553,24 +2882,28 @@
     const keys = ['heart', 'kiss', 'point', 'bang'];
     const vals = keys.map(k => fc[k] || 0);
     const maxVal = Math.max(...vals);
+    const isCraftsman = vals.every(v => v >= 5);
     const topTags = [];
+    if (isCraftsman) {
+      topTags.push({ label: '#天才ファンサ職人', cls: 'gold' });
+    }
     if (maxVal > 0) {
-      if (vals.every(v => v === maxVal)) topTags.push({ label: '#天才ファンサ職人', cls: 'gold' });
-      else {
-        if (fc.heart === maxVal) topTags.push({ label: '#天才ハートキラー', cls: 'gold' });
-        if (fc.kiss  === maxVal) topTags.push({ label: '#キュートなキス顔', cls: 'gold' });
-        if (fc.point === maxVal) topTags.push({ label: '#見つける天才', cls: 'gold' });
-        if (fc.bang  === maxVal) topTags.push({ label: '#天才スナイパー', cls: 'gold' });
-      }
+      if (fc.heart === maxVal) topTags.push({ label: '#天才ハートキラー', cls: 'gold' });
+      if (fc.kiss  === maxVal) topTags.push({ label: '#キュートなキス顔', cls: 'gold' });
+      if (fc.point === maxVal) topTags.push({ label: '#見つける天才', cls: 'gold' });
+      if (fc.bang  === maxVal) topTags.push({ label: '#天才スナイパー', cls: 'gold' });
     }
 
     const tagDefs = [
       ...topTags,
       { count: stats.callOk, label: '#名前呼び対応', cls: '' },
       { count: stats.pairOk, label: '#同担連番', cls: '' },
-      { count: stats.bonusOk, label: '#双眼鏡見えてる？', cls: '' },
+      { count: stats.bonusOk, label: '#双眼鏡ロックオン', cls: '' },
+      { count: stats.ninchiOk || 0, label: '#認知ありがとう', cls: '' },
       { count: stats.camOk, label: '#カメラ目線', cls: '' },
       { count: stats.buddyOk, label: '#メンバー絡み', cls: '' },
+      { count: stats.buddyWinkOk || 0, label: '#メンバー仲良し', cls: 'gold' },
+      { count: stats.buddyIgnored || 0, label: '#不仲説', cls: 'danger' },
       { count: stats.proposeOk, label: '#プロポーズ成功', cls: 'gold' },
       { count: isNoMiss ? 1 : 0, label: '#ノーミス完走', cls: 'perfect' },
       { count: stats.wrongFan, label: '#他担狩り', cls: 'danger' },
@@ -2585,24 +2918,28 @@
 
     const existingHint = document.getElementById('resEncoreHint');
     if (existingHint) existingHint.remove();
-    const hintDiv = document.createElement('div');
-    hintDiv.id = 'resEncoreHint';
-    hintDiv.className = 'encore-hint';
-    if (state.encoreActive) {
-      hintDiv.innerHTML = '<b>★ アンコール達成！</b> 最高のライブだったね！';
-    } else {
-      const missing = [];
-      if (stats.arenaOk < 1) missing.push('アリーナ');
-      if (stats.standOk < 1) missing.push('スタンド');
-      if (stats.pairOk < 1) missing.push('2連');
-      if (stats.bonusOk < 1) missing.push('双眼鏡');
-      if ((stats.ninchiOk || 0) < 1) missing.push('認知');
-      if (stats.callOk < 1) missing.push('名前呼び');
-      hintDiv.textContent = missing.length > 0
-        ? `アンコールまであと：${missing.join(' / ')}`
-        : '';
+    if (s > 0) {
+      const hintDiv = document.createElement('div');
+      hintDiv.id = 'resEncoreHint';
+      hintDiv.className = 'encore-hint';
+      if (state.encoreActive) {
+        hintDiv.innerHTML = '<b>★ アンコール達成！</b> 最高のライブだったね！';
+      } else {
+        const missing = [];
+        if (stats.arenaOk < 1) missing.push('アリーナ');
+        if (stats.standOk < 1) missing.push('スタンド');
+        if (stats.pairOk < 1) missing.push('2連');
+        if (stats.bonusOk < 1) missing.push('双眼鏡');
+        if ((stats.ninchiOk || 0) < 1) missing.push('認知');
+        if (stats.callOk < 1) missing.push('名前呼び');
+        hintDiv.textContent = missing.length > 0
+          ? `アンコールまであと：${missing.join(' / ')}`
+          : '';
+      }
+      if (tagsEl && tagsEl.parentNode && hintDiv.innerHTML !== '') {
+        tagsEl.parentNode.insertBefore(hintDiv, tagsEl.nextSibling);
+      }
     }
-    if (tagsEl && tagsEl.parentNode) tagsEl.parentNode.insertBefore(hintDiv, tagsEl.nextSibling);
 
     renderNukiCutCanvas({
       colorHex: selectedColor.hex,
@@ -2610,7 +2947,8 @@
       bias: stats.standOk > stats.arenaOk * 2 ? 'stand' : (stats.arenaOk > stats.standOk * 2 ? 'arena' : 'even'),
       proposeOk: stats.proposeOk > 0,
       wrongFan: stats.wrongFan,
-      ok: stats.ok
+      ok: stats.ok,
+      encoreActive: !!state.encoreActive
     });
     if (nukiFlash) {
       nukiFlash.classList.remove('active');
@@ -2654,216 +2992,6 @@
     return { w: cssW, h: cssH, ctx };
   }
 
-  function drawPrinceIdol(ctx, cx, cy, opts) {
-    const {
-      colorHex,
-      mode = 'wink',
-      phase = 0,
-      scale = 1,
-      showMic = true,
-      fullBody = false,
-      stepOffset = 0
-    } = opts;
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.scale(scale, scale);
-
-    const hairCol = blondeHair ? '#facc15' : '#181826';
-    const trimGold = '#fde047';
-    const lining = '#fef3c7';
-    const skin = '#fde4d4';
-    const sway = Math.sin(phase * 2.6) * 4.5;
-    const breath = Math.sin(phase * 3.0) * 1.4;
-
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
-    ctx.beginPath();
-    ctx.ellipse(0, 2, fullBody ? 34 : 62, 6.5, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    const drawCoatHalf = (dir) => {
-      const s = sway * dir * 0.65;
-      ctx.save();
-      ctx.fillStyle = lining;
-      ctx.beginPath();
-      ctx.moveTo(dir * 6, -98 + breath);
-      ctx.quadraticCurveTo(dir * 34 + s, -54, dir * 42 + s, -6);
-      ctx.lineTo(dir * 12 + s * 0.4, -10);
-      ctx.closePath();
-      ctx.fill();
-
-      const g = ctx.createLinearGradient(0, -102, 0, 0);
-      g.addColorStop(0, colorHex);
-      g.addColorStop(1, '#111322');
-      ctx.fillStyle = g;
-      ctx.strokeStyle = trimGold;
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.moveTo(dir * 4, -100 + breath);
-      ctx.quadraticCurveTo(dir * 30 + s, -56, dir * 38 + s, -9);
-      ctx.lineTo(dir * 14 + s * 0.4, -13);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
-    };
-
-    if (fullBody) {
-      drawCoatHalf(-1);
-      drawCoatHalf(1);
-
-      const stride = Math.sin(phase * 3.0) * 2.2 + stepOffset * 0.4;
-      ctx.strokeStyle = '#0c0f1d';
-      ctx.lineWidth = 8.2;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(-7, -50 + breath); ctx.lineTo(-8.5 - stride * 0.2, -11);
-      ctx.moveTo(7, -50 + breath);  ctx.lineTo(8.5 + stride * 0.2, -11);
-      ctx.stroke();
-
-      ctx.fillStyle = '#0c0f1d';
-      ctx.strokeStyle = trimGold;
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.roundRect(-14.5 - stride * 0.2, -13, 11.5, 13, 2.5);
-      ctx.roundRect(3.0 + stride * 0.2, -13, 11.5, 13, 2.5);
-      ctx.fill();
-      ctx.stroke();
-    }
-
-    const shoulderY = fullBody ? -96 + breath : -42;
-    ctx.fillStyle = skin;
-    ctx.fillRect(-5.5, shoulderY - 12, 11, 15);
-
-    const bodyGrad = ctx.createLinearGradient(0, shoulderY, 0, shoulderY + 54);
-    bodyGrad.addColorStop(0, colorHex);
-    bodyGrad.addColorStop(1, '#151829');
-    ctx.fillStyle = bodyGrad;
-    ctx.strokeStyle = trimGold;
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.moveTo(-22, shoulderY + 2);
-    ctx.lineTo(22, shoulderY + 2);
-    ctx.lineTo(13, shoulderY + 50);
-    ctx.lineTo(-13, shoulderY + 50);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle = '#f8fafc';
-    ctx.beginPath();
-    ctx.moveTo(-7, shoulderY + 2); ctx.lineTo(7, shoulderY + 2); ctx.lineTo(0, shoulderY + 28);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = trimGold;
-    for (let i = 0; i < 3; i++) {
-      ctx.beginPath(); ctx.arc(0, shoulderY + 31 + i * 6.5, 1.6, 0, Math.PI * 2); ctx.fill();
-    }
-
-    const armSwing = Math.sin(phase * 3.0) * 2.0;
-    ctx.strokeStyle = colorHex;
-    ctx.lineWidth = 7.2;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.beginPath();
-    ctx.moveTo(-21, shoulderY + 6);
-    ctx.lineTo(-27, shoulderY + 26 + armSwing);
-    ctx.lineTo(-22, shoulderY + 41 + armSwing);
-    ctx.moveTo(21, shoulderY + 6);
-    ctx.lineTo(28, shoulderY + 24 - armSwing);
-    ctx.lineTo(31, shoulderY + 12 - armSwing);
-    ctx.stroke();
-
-    ctx.fillStyle = skin;
-    ctx.beginPath();
-    ctx.arc(-22, shoulderY + 42 + armSwing, 3.8, 0, Math.PI * 2);
-    ctx.arc(31, shoulderY + 11 - armSwing, 3.8, 0, Math.PI * 2);
-    ctx.fill();
-
-    const headY = shoulderY - 26;
-    ctx.fillStyle = skin;
-    ctx.beginPath();
-    ctx.moveTo(0, headY + 20);
-    ctx.bezierCurveTo(-19, headY + 16, -20, headY - 12, 0, headY - 18);
-    ctx.bezierCurveTo(20, headY - 12, 19, headY + 16, 0, headY + 20);
-    ctx.fill();
-
-    const drawEye = (ex, isWink) => {
-      ctx.strokeStyle = '#141624';
-      ctx.lineCap = 'round';
-      if (isWink) {
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.moveTo(ex - 4.5, headY + 2);
-        ctx.quadraticCurveTo(ex, headY - 2.5, ex + 4.5, headY + 1.5);
-        ctx.stroke();
-      } else {
-        ctx.fillStyle = '#141624';
-        ctx.beginPath(); ctx.ellipse(ex, headY + 2, 3.0, 3.8, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath(); ctx.arc(ex - 1.0, headY + 0.5, 1.25, 0, Math.PI * 2); ctx.fill();
-        ctx.lineWidth = 2.0;
-        ctx.beginPath(); ctx.moveTo(ex - 5, headY - 1.2); ctx.lineTo(ex + 5, headY - 1.8); ctx.stroke();
-      }
-    };
-    drawEye(-8.2, Math.sin(phase * 1.45) > 0.96);
-    drawEye(8.2, mode === 'wink' || mode === 'propose');
-
-    ctx.strokeStyle = '#d6336c';
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    if (mode === 'wrong') {
-      ctx.moveTo(-4, headY + 11.5); ctx.lineTo(4, headY + 11);
-    } else {
-      ctx.arc(0, headY + 9.8, 3.8, 0.15 * Math.PI, 0.85 * Math.PI);
-    }
-    ctx.stroke();
-
-    ctx.fillStyle = hairCol;
-    ctx.beginPath();
-    ctx.moveTo(-19.5, headY - 3);
-    ctx.quadraticCurveTo(-20, headY - 25, 0, headY - 26);
-    ctx.quadraticCurveTo(20, headY - 25, 19.5, headY - 3);
-    ctx.lineTo(15, headY - 11);
-    ctx.lineTo(10, headY + 3);
-    ctx.lineTo(4, headY - 9);
-    ctx.lineTo(-2, headY + 5);
-    ctx.lineTo(-9, headY - 8);
-    ctx.lineTo(-15, headY + 2);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = trimGold;
-    ctx.strokeStyle = '#b45309';
-    ctx.lineWidth = 1.1;
-    ctx.beginPath();
-    ctx.moveTo(-8, headY - 20);
-    ctx.lineTo(-10, headY - 28);
-    ctx.lineTo(-4, headY - 23.5);
-    ctx.lineTo(0, headY - 31);
-    ctx.lineTo(4, headY - 23.5);
-    ctx.lineTo(10, headY - 28);
-    ctx.lineTo(8, headY - 20);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#ef4444';
-    ctx.beginPath(); ctx.arc(0, headY - 25.5, 1.5, 0, Math.PI * 2); ctx.fill();
-
-    if (showMic) {
-      ctx.save();
-      ctx.translate(32, shoulderY + 8 - armSwing);
-      ctx.rotate(-0.28);
-      ctx.fillStyle = '#0f172a';
-      ctx.fillRect(-2, -6, 4, 16);
-      ctx.fillStyle = trimGold;
-      ctx.beginPath(); ctx.arc(0, -9, 4.2, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-    }
-
-    ctx.restore();
-  }
-
-  // index.html 準拠の横向きビジュアル（自然両手・メンカラ衣装・基本黒髪／同色再タップでメンカラ＋金髪・リザルトカメラ演出）
   function hexToRgb(hex) {
     const clean = String(hex || '#c0eb75').replace('#', '').trim();
     if (clean.length === 3) {
@@ -2888,6 +3016,325 @@
     return `rgba(${r}, ${g}, ${b}, ${alpha})`;
   }
 
+  function drawStar(ctx, cx, cy, r) {
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const ang = (i * Math.PI) / 4;
+      const rad = i % 2 === 0 ? r : r * 0.34;
+      const px = cx + Math.cos(ang) * rad;
+      const py = cy + Math.sin(ang) * rad;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function drawHeart(ctx, cx, cy, size) {
+    ctx.beginPath();
+    const s = size;
+    ctx.moveTo(cx, cy + s * 0.72);
+    ctx.bezierCurveTo(cx - s * 1.15, cy + s * 0.05, cx - s * 1.15, cy - s * 0.85, cx, cy - s * 0.25);
+    ctx.bezierCurveTo(cx + s * 1.15, cy - s * 0.85, cx + s * 1.15, cy + s * 0.05, cx, cy + s * 0.72);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function drawThroneMotif(ctx, rank, phase, proposeOk) {
+    ctx.save();
+    if (rank === 'SSS') {
+      ctx.save();
+      ctx.translate(0, -142 + Math.sin(phase * 2.2) * 1.2);
+      const g = ctx.createRadialGradient(0, -6, 2, 0, -6, 24);
+      g.addColorStop(0, 'rgba(254, 240, 138, 0.48)');
+      g.addColorStop(1, 'rgba(254, 240, 138, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(0, -6, 24, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fde047';
+      ctx.strokeStyle = '#92400e';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(-13, 2); ctx.lineTo(-15, -10); ctx.lineTo(-6, -3);
+      ctx.lineTo(0, -13); ctx.lineTo(6, -3); ctx.lineTo(15, -10); ctx.lineTo(13, 2);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath(); ctx.arc(0, -3, 2, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      const flap = Math.sin(phase * 2.2) * 0.04;
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.translate(side * 52, -98);
+        ctx.scale(side, 1);
+        ctx.rotate(-0.15 + flap);
+        const wg = ctx.createLinearGradient(0, -24, 52, 16);
+        wg.addColorStop(0, 'rgba(255,255,255,0.82)');
+        wg.addColorStop(1, 'rgba(254,240,138,0.36)');
+        ctx.fillStyle = wg;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(18, -32, 46, -34, 56, -12);
+        ctx.quadraticCurveTo(44, -2, 34, 0);
+        ctx.quadraticCurveTo(40, 12, 22, 14);
+        ctx.quadraticCurveTo(10, 12, 0, 8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+    } else {
+      for (let i = 0; i < 2; i++) {
+        const u = ((phase * 0.35 + i * 0.37) % 1);
+        const sx = -86 + u * 156;
+        const sy = -138 + i * 24 + u * 40;
+        const grad = ctx.createLinearGradient(sx, sy, sx - 28, sy - 8);
+        grad.addColorStop(0, 'rgba(255,255,255,0.82)');
+        grad.addColorStop(1, 'rgba(125,211,252,0)');
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 2.0;
+        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx - 28, sy - 8); ctx.stroke();
+      }
+    }
+    if (proposeOk) {
+      ctx.fillStyle = 'rgba(244,114,182,0.82)';
+      drawHeart(ctx, -68, -108 + Math.sin(phase * 2.0) * 3, 5.0);
+      drawHeart(ctx, 68, -104 + Math.cos(phase * 2.2) * 3, 4.6);
+    }
+    ctx.restore();
+  }
+
+  function drawThroneBehindIdol(ctx, cx, cy, throneRise, rank, phase, proposeOk, scale) {
+    const riseOffset = (1 - throneRise) * 110;
+    ctx.save();
+    ctx.translate(cx, cy + riseOffset * scale);
+    ctx.scale(scale, scale);
+
+    drawThroneMotif(ctx, rank, phase, proposeOk);
+
+    const backGrad = ctx.createLinearGradient(0, -148, 0, -24);
+    backGrad.addColorStop(0, '#9f1239');
+    backGrad.addColorStop(1, '#4c0519');
+    ctx.fillStyle = backGrad;
+    ctx.strokeStyle = '#fde047';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(-48, -28);
+    ctx.lineTo(-54, -124);
+    ctx.quadraticCurveTo(0, -162, 54, -124);
+    ctx.lineTo(48, -28);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#881337';
+    ctx.fillRect(-56, -34, 112, 26);
+    ctx.strokeStyle = '#fde047';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(-56, -34, 112, 26);
+    ctx.fillStyle = '#7f1d1d';
+    ctx.fillRect(-62, -62, 14, 54);
+    ctx.strokeRect(-62, -62, 14, 54);
+    ctx.fillRect(48, -62, 14, 54);
+    ctx.strokeRect(48, -62, 14, 54);
+
+    ctx.fillStyle = '#ca8a04';
+    ctx.fillRect(-64, -8, 128, 10);
+
+    ctx.restore();
+  }
+
+  function drawFrontSeatedIdol(ctx, cx, cy, throneRise, colorHex, isAwakened, scale) {
+    const riseOffset = (1 - throneRise) * 110;
+    const coat = colorHex;
+    const coatDark = mixHex(colorHex, '#0f172a', 0.35);
+    const coatBright = mixHex(colorHex, '#ffffff', 0.16);
+    const trim = '#fde047';
+    const hairCol = isAwakened ? '#facc15' : '#1e1b2e';
+
+    ctx.save();
+    ctx.translate(cx, cy + riseOffset * scale);
+    ctx.scale(scale, scale);
+
+    ctx.fillStyle = coatDark;
+    ctx.strokeStyle = trim;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-26, -54); ctx.lineTo(-34, -18); ctx.lineTo(-14, -22); ctx.lineTo(-12, -54); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(26, -54); ctx.lineTo(34, -18); ctx.lineTo(14, -22); ctx.lineTo(12, -54); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 11;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-10, -40); ctx.lineTo(-13, -10); ctx.stroke();
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(-19, -12, 14, 10);
+    ctx.fillStyle = trim; ctx.fillRect(-19, -12, 14, 3);
+
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 11;
+    ctx.beginPath(); ctx.moveTo(10, -42); ctx.lineTo(-2, -34); ctx.lineTo(16, -16); ctx.stroke();
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(10, -18, 16, 9);
+    ctx.fillStyle = trim; ctx.fillRect(10, -18, 16, 2.8);
+
+    ctx.fillStyle = coat;
+    ctx.beginPath();
+    ctx.moveTo(-24, -92); ctx.lineTo(24, -92); ctx.lineTo(18, -46); ctx.lineTo(-18, -46); ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath();
+    ctx.moveTo(-7, -92); ctx.lineTo(7, -92); ctx.lineTo(4, -52); ctx.lineTo(-4, -52); ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = trim;
+    ctx.beginPath();
+    ctx.moveTo(-3, -90); ctx.lineTo(3, -90); ctx.lineTo(4, -62); ctx.lineTo(0, -56); ctx.lineTo(-4, -62); ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = trim;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-7, -92); ctx.lineTo(-13, -76); ctx.lineTo(-4, -68);
+    ctx.moveTo(7, -92); ctx.lineTo(13, -76); ctx.lineTo(4, -68);
+    ctx.stroke();
+
+    for (const side of [-1, 1]) {
+      ctx.fillStyle = trim;
+      ctx.fillRect(side < 0 ? -28 : 13, -95, 15, 4.5);
+      for (let i = 0; i < 4; i++) {
+        ctx.fillRect((side < 0 ? -27 : 14) + i * 3.5, -90.5, 1.5, 5);
+      }
+    }
+
+    ctx.strokeStyle = coatBright;
+    ctx.lineWidth = 9.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-21, -86); ctx.lineTo(-14, -68); ctx.lineTo(14, -68);
+    ctx.stroke();
+    ctx.strokeStyle = coat;
+    ctx.beginPath();
+    ctx.moveTo(21, -86); ctx.lineTo(14, -64); ctx.lineTo(-14, -64);
+    ctx.stroke();
+    ctx.strokeStyle = trim;
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(-14, -64); ctx.lineTo(-10, -64);
+    ctx.moveTo(14, -68); ctx.lineTo(10, -68);
+    ctx.stroke();
+
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(-18, -50, 36, 5);
+    ctx.fillStyle = trim;
+    ctx.fillRect(-4.5, -51, 9, 7);
+
+    ctx.fillStyle = '#fde2d2';
+    ctx.beginPath();
+    ctx.arc(0, -109, 13.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = hairCol;
+    ctx.beginPath();
+    ctx.arc(0, -112, 14.2, Math.PI * 0.92, Math.PI * 2.08);
+    ctx.lineTo(12, -108); ctx.lineTo(6, -112); ctx.lineTo(1, -106);
+    ctx.lineTo(-5, -111); ctx.lineTo(-11, -107);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#1e1b2e';
+    ctx.fillRect(-6.5, -109, 3.2, 3.2);
+    ctx.fillRect(3.3, -109, 3.2, 3.2);
+    ctx.strokeStyle = '#1e1b2e';
+    ctx.lineWidth = 1.9;
+    ctx.beginPath();
+    ctx.moveTo(-4.5, -101.5);
+    ctx.quadraticCurveTo(0, -98.5, 5, -102);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawResultBackdropFX(ctx, cx, cy, rank, phase, proposeOk) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+
+    if (rank === 'SSS') {
+      ctx.save();
+      ctx.translate(cx, cy - 38);
+      ctx.rotate(phase * 0.22);
+      for (let i = 0; i < 12; i++) {
+        const ang = (i / 12) * Math.PI * 2;
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(253, 224, 71, 0.17)' : 'rgba(239, 68, 68, 0.08)';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(ang - 0.11) * 145, Math.sin(ang - 0.11) * 145);
+        ctx.lineTo(Math.cos(ang + 0.11) * 145, Math.sin(ang + 0.11) * 145);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    } else if (rank === 'SS' || rank === 'S') {
+      const nebula = ctx.createRadialGradient(cx, cy - 36, 8, cx, cy - 36, 120);
+      nebula.addColorStop(0, 'rgba(125, 211, 252, 0.22)');
+      nebula.addColorStop(0.55, 'rgba(192, 132, 252, 0.14)');
+      nebula.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      ctx.fillStyle = nebula;
+      ctx.beginPath();
+      ctx.arc(cx, cy - 36, 120, 0, Math.PI * 2);
+      ctx.fill();
+
+      for (let i = 0; i < 3; i++) {
+        const u = ((phase * 0.42 + i * 0.34) % 1);
+        const sx = cx - 120 + u * 230;
+        const sy = cy - 95 + i * 26 + u * 52;
+        const sg = ctx.createLinearGradient(sx, sy, sx - 36, sy - 10);
+        sg.addColorStop(0, 'rgba(255,255,255,0.88)');
+        sg.addColorStop(0.4, 'rgba(125,211,252,0.55)');
+        sg.addColorStop(1, 'rgba(192,132,252,0)');
+        ctx.strokeStyle = sg;
+        ctx.lineWidth = 2.4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(sx - 36, sy - 10);
+        ctx.stroke();
+        ctx.fillStyle = '#fef08a';
+        drawStar(ctx, sx, sy, 3.6);
+      }
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+      ctx.lineWidth = 1.6;
+      for (let i = 0; i < 2; i++) {
+        const wy = cy - 28 + i * 22;
+        ctx.beginPath();
+        ctx.moveTo(cx - 72, wy + Math.sin(phase * 2.2 + i) * 6);
+        ctx.quadraticCurveTo(cx, wy - 10 + Math.cos(phase * 2.0 + i) * 6, cx + 72, wy + Math.sin(phase * 2.2 + i) * 6);
+        ctx.stroke();
+      }
+    }
+
+    if (proposeOk) {
+      const hp = 1 + Math.sin(phase * 4.5) * 0.06;
+      ctx.save();
+      ctx.translate(cx, cy - 38);
+      ctx.scale(hp, hp);
+      ctx.strokeStyle = 'rgba(244, 114, 182, 0.56)';
+      ctx.lineWidth = 2.6;
+      ctx.setLineDash([7, 6]);
+      ctx.beginPath();
+      ctx.arc(0, 0, 56, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(244, 114, 182, 0.85)';
+      drawHeart(ctx, -48, -28, 6.2);
+      drawHeart(ctx, 48, -24, 5.8);
+      drawHeart(ctx, 0, -64, 5.4);
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
   function drawIndexStyleVisual(ctx, w, h, opts = {}) {
     const {
       colorHex = '#dc2626',
@@ -2896,7 +3343,9 @@
       isTitle = false,
       backView = false,
       rank = 'A',
-      resultAction = 'none'
+      resultAction = 'none',
+      throneRise = 1,
+      proposeOk = false
     } = opts;
 
     const isAwakened = !!blondeHair;
@@ -2926,20 +3375,20 @@
     }
     ctx.globalAlpha = 1;
 
+    const cx = w * 0.5;
+    const cy = stageY;
+
     ctx.save();
     ctx.globalCompositeOperation = 'screen';
-    const cx = w * 0.55;
-    const cy = stageY;
-    const beamX = isTitle ? w * 0.5 : cx;
     const superLight = mixHex(colorHex, '#ffffff', 0.42);
-    const beamGrad = ctx.createLinearGradient(beamX, 8, beamX, stageY);
+    const beamGrad = ctx.createLinearGradient(cx, 8, cx, stageY);
     beamGrad.addColorStop(0, isAwakened ? rgbaStr(superLight, 0.46) : rgbaStr(colorHex, 0.32));
     beamGrad.addColorStop(0.65, rgbaStr(colorHex, isAwakened ? 0.26 : 0.16));
     beamGrad.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = beamGrad;
     ctx.beginPath();
-    ctx.moveTo(beamX - w * 0.07, 8); ctx.lineTo(beamX + w * 0.07, 8);
-    ctx.lineTo(beamX + w * 0.36, stageY); ctx.lineTo(beamX - w * 0.36, stageY);
+    ctx.moveTo(cx - w * 0.07, 8); ctx.lineTo(cx + w * 0.07, 8);
+    ctx.lineTo(cx + w * 0.36, stageY); ctx.lineTo(cx - w * 0.36, stageY);
     ctx.closePath();
     ctx.fill();
     ctx.restore();
@@ -2955,10 +3404,8 @@
       for (let i = 0; i < count; i++) {
         const seed = row * 37 + i * 19;
         const px = ((i / count) * w * 1.12 - w * 0.06) + Math.sin(phase * 3.4 + seed) * 3.2;
-        const glow = (rank === 'D')
-          ? (0.42 + 0.12 * Math.sin(phase * 1.4 + seed * 0.7))
-          : (0.45 + 0.55 * Math.sin(phase * 4.8 + seed * 0.7));
-        ctx.globalAlpha = (rank === 'D') ? glow * 0.55 : glow * 0.85;
+        const glow = 0.45 + 0.55 * Math.sin(phase * 4.8 + seed * 0.7);
+        ctx.globalAlpha = glow * 0.85;
         ctx.fillStyle = penCols[seed % penCols.length];
         ctx.fillRect(px, py - 2, 2.5, 6.2);
       }
@@ -2974,25 +3421,15 @@
     ctx.fillRect(0, stageY - 2, w, 4);
     ctx.fillRect(cx - 34, stageY - 3, 68, 6);
 
-    // リザルトカメラの玉座（throneアクション時）
-    if (!isTitle && resultAction === 'throne') {
-      ctx.save();
-      ctx.translate(cx - 8, cy);
-      ctx.fillStyle = '#7f1d1d';
-      ctx.strokeStyle = trimGold;
-      ctx.lineWidth = 2.4;
-      ctx.beginPath();
-      ctx.moveTo(-26, -4); ctx.lineTo(-28, -82);
-      ctx.quadraticCurveTo(0, -104, 28, -82); ctx.lineTo(26, -4);
-      ctx.closePath();
-      ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#9f1239';
-      ctx.fillRect(-30, -24, 60, 18);
-      ctx.strokeRect(-30, -24, 60, 18);
-      ctx.restore();
+    if (!isTitle) {
+      drawResultBackdropFX(ctx, cx, cy, rank, phase, proposeOk);
     }
 
-    if (backView) {
+    if (!isTitle && resultAction === 'throne') {
+      const throneScale = Math.min(w / 520, h / 270) * 1.02;
+      drawThroneBehindIdol(ctx, cx, cy, throneRise, rank, phase, proposeOk, throneScale);
+      drawFrontSeatedIdol(ctx, cx, cy, throneRise, colorHex, isAwakened, throneScale);
+    } else if (backView) {
       const bScale = Math.min(w / 320, h / 460) * 1.45;
       const sway = Math.sin(phase * 1.8) * 3.5;
       ctx.save();
@@ -3029,163 +3466,163 @@
 
       ctx.restore();
     } else {
-    const scale = Math.min(w / 520, h / 270) * 1.06;
-    let tilt = isTitle ? Math.sin(phase * 1.6) * 0.025 : (mode === 'wrong' ? 0.10 : -0.015);
-    let jumpY = 0;
-    if (!isTitle && resultAction === 'cartwheel') {
-      const onceT = Math.min(1.0, Math.max(0, (phase - 1.2) * 0.75));
-      const ease = onceT < 0.5 ? 2 * onceT * onceT : 1 - Math.pow(-2 * onceT + 2, 2) / 2;
-      tilt = ease * Math.PI * 2;
-      jumpY = -Math.sin(onceT * Math.PI) * 28;
-    }
+      const scale = Math.min(w / 520, h / 270) * 1.06;
+      let tilt = isTitle ? Math.sin(phase * 1.6) * 0.025 : (mode === 'wrong' ? 0.10 : -0.015);
+      let jumpY = 0;
+      if (!isTitle && resultAction === 'cartwheel') {
+        const onceT = Math.min(1.0, Math.max(0, (phase - 1.2) * 0.75));
+        const ease = onceT < 0.5 ? 2 * onceT * onceT : 1 - Math.pow(-2 * onceT + 2, 2) / 2;
+        tilt = ease * Math.PI * 2;
+        jumpY = -Math.sin(onceT * Math.PI) * 28;
+      }
 
-    ctx.save();
-    ctx.translate(cx, cy + jumpY);
-    ctx.scale(scale, scale);
-    ctx.rotate(tilt);
+      ctx.save();
+      ctx.translate(cx, cy + jumpY);
+      ctx.scale(scale, scale);
+      ctx.rotate(tilt);
 
-    const seatOff = (!isTitle && resultAction === 'throne') ? -14 : 0;
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineCap = 'round';
-    ctx.lineWidth = 9.5;
-    ctx.beginPath(); ctx.moveTo(-4, -40 + seatOff); ctx.lineTo(-10, -20 + seatOff * 0.4); ctx.lineTo(-12, -2); ctx.stroke();
-    ctx.lineWidth = 10;
-    ctx.beginPath(); ctx.moveTo(4, -40 + seatOff); ctx.lineTo(9, -20 + seatOff * 0.4); ctx.lineTo(12, -2); ctx.stroke();
-    ctx.fillStyle = trimGold;
-    ctx.fillRect(6, -6, 13, 3.2);
-    ctx.fillRect(-16, -6, 11, 3.2);
-
-    ctx.fillStyle = coatMain;
-    ctx.strokeStyle = trimGold;
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.moveTo(-13, -76); ctx.lineTo(12, -74); ctx.lineTo(10, -38); ctx.lineTo(-12, -38);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-
-    ctx.fillStyle = '#f8fafc';
-    ctx.beginPath();
-    ctx.moveTo(2, -75); ctx.lineTo(11, -74); ctx.lineTo(6, -54);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = trimGold;
-    ctx.beginPath(); ctx.arc(2, -62, 2.3, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = coatMain;
-    ctx.fillRect(-12, -45, 22, 6);
-    ctx.fillStyle = trimGold;
-    ctx.fillRect(1, -46, 6, 8);
-
-    ctx.fillRect(-15, -79, 12, 4);
-    for (let f = 0; f < 3; f++) ctx.fillRect(-14 + f * 3.5, -75, 1.5, 5);
-
-    ctx.fillStyle = '#fde2d2';
-    ctx.beginPath(); ctx.arc(1, -89, 11.5, 0, Math.PI * 2); ctx.fill();
-
-    ctx.fillStyle = hairCol;
-    ctx.beginPath();
-    ctx.arc(-1, -91.5, 12.2, Math.PI * 0.78, Math.PI * 2.15);
-    ctx.lineTo(12, -87); ctx.lineTo(5, -90); ctx.lineTo(1, -84); ctx.lineTo(-5, -88);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.strokeStyle = hairHi;
-    ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.moveTo(-4, -99); ctx.lineTo(4, -96); ctx.stroke();
-
-    ctx.strokeStyle = '#1e1b2e';
-    ctx.lineWidth = 2.0;
-    if (mode === 'wink' || mode === 'propose') {
-      ctx.beginPath(); ctx.moveTo(4.5, -90); ctx.quadraticCurveTo(9.5, -87.5, 5, -85); ctx.stroke();
-      ctx.fillStyle = 'rgba(244, 114, 182, 0.55)';
-      ctx.fillRect(4, -84, 4.5, 2.2);
-    } else if (mode === 'wrong') {
-      ctx.fillStyle = '#1e1b2e';
-      ctx.fillRect(5.5, -89.5, 3.6, 2.6);
-      ctx.beginPath(); ctx.moveTo(5, -83.5); ctx.lineTo(9.5, -83.5); ctx.stroke();
-    } else {
-      ctx.fillStyle = '#1e1b2e';
-      ctx.fillRect(5.5, -89.5, 3.8, 3.0);
-    }
-
-    if (rank === 'SSS' || isAwakened || isTitle || resultAction === 'throne') {
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineCap = 'round';
+      ctx.lineWidth = 9.5;
+      ctx.beginPath(); ctx.moveTo(-4, -40); ctx.lineTo(-10, -20); ctx.lineTo(-12, -2); ctx.stroke();
+      ctx.lineWidth = 10;
+      ctx.beginPath(); ctx.moveTo(4, -40); ctx.lineTo(9, -20); ctx.lineTo(12, -2); ctx.stroke();
       ctx.fillStyle = trimGold;
-      ctx.strokeStyle = '#b45309';
-      ctx.lineWidth = 1.1;
+      ctx.fillRect(6, -6, 13, 3.2);
+      ctx.fillRect(-16, -6, 11, 3.2);
+
+      ctx.fillStyle = coatMain;
+      ctx.strokeStyle = trimGold;
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.moveTo(-8.5, -101); ctx.lineTo(-10, -110); ctx.lineTo(-4, -104.5);
-      ctx.lineTo(0, -113); ctx.lineTo(4, -104.5); ctx.lineTo(10, -110); ctx.lineTo(8.5, -101);
+      ctx.moveTo(-13, -76); ctx.lineTo(12, -74); ctx.lineTo(10, -38); ctx.lineTo(-12, -38);
       ctx.closePath();
       ctx.fill(); ctx.stroke();
-    }
 
-    const breath = Math.sin(phase * 2.8) * 2.2;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-
-    const lHandX = (!isTitle && resultAction === 'peace') ? -18 : -16;
-    const lHandY = (!isTitle && resultAction === 'peace') ? -94 + breath : -46 + breath;
-    ctx.strokeStyle = coatMain;
-    ctx.lineWidth = 7.6;
-    ctx.beginPath(); ctx.moveTo(-9, -71); ctx.lineTo(-17, -58 + breath * 0.4); ctx.lineTo(lHandX, lHandY); ctx.stroke();
-    ctx.fillStyle = '#fde2d2';
-    ctx.beginPath(); ctx.arc(lHandX, lHandY, 3.6, 0, Math.PI * 2); ctx.fill();
-    if (!isTitle && resultAction === 'peace') {
-      ctx.strokeStyle = '#fde2d2';
-      ctx.lineWidth = 2.2;
+      ctx.fillStyle = '#f8fafc';
       ctx.beginPath();
-      ctx.moveTo(lHandX, lHandY - 2); ctx.lineTo(lHandX - 3, lHandY - 10);
-      ctx.moveTo(lHandX + 1, lHandY - 2); ctx.lineTo(lHandX + 4, lHandY - 10);
-      ctx.stroke();
-    }
+      ctx.moveTo(2, -75); ctx.lineTo(11, -74); ctx.lineTo(6, -54);
+      ctx.closePath();
+      ctx.fill();
 
-    let rElbowX = 15, rElbowY = -63 + breath * 0.4;
-    let rHandX = 18, rHandY = -52 + breath;
-    if (isTitle) {
-      rElbowX = 16; rElbowY = -67 + breath * 0.5;
-      rHandX = 20; rHandY = -78 + breath;
-    } else if (resultAction === 'peace') {
-      rElbowX = 18; rElbowY = -78 + breath * 0.5;
-      rHandX = 22; rHandY = -95 + breath;
-    } else if (resultAction === 'cartwheel') {
-      rElbowX = 20; rElbowY = -88;
-      rHandX = 26; rHandY = -104;
-    }
-
-    ctx.strokeStyle = coatMain;
-    ctx.lineWidth = 8.0;
-    ctx.beginPath(); ctx.moveTo(8, -71); ctx.lineTo(rElbowX, rElbowY); ctx.lineTo(rHandX, rHandY); ctx.stroke();
-    ctx.strokeStyle = trimGold;
-    ctx.lineWidth = 2.4;
-    ctx.beginPath(); ctx.moveTo(rHandX - 3, rHandY + 2); ctx.lineTo(rHandX + 3, rHandY - 1); ctx.stroke();
-
-    ctx.fillStyle = '#fde2d2';
-    ctx.beginPath(); ctx.arc(rHandX, rHandY, 3.8, 0, Math.PI * 2); ctx.fill();
-
-    if (!isTitle && resultAction === 'peace') {
-      ctx.strokeStyle = '#fde2d2';
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.moveTo(rHandX - 1, rHandY - 2); ctx.lineTo(rHandX - 4, rHandY - 10);
-      ctx.moveTo(rHandX + 1, rHandY - 2); ctx.lineTo(rHandX + 4, rHandY - 10);
-      ctx.stroke();
-    } else {
-      ctx.fillStyle = '#0f172a';
-      ctx.fillRect(rHandX - 1.8, rHandY - 10, 3.8, 11);
       ctx.fillStyle = trimGold;
-      ctx.beginPath(); ctx.arc(rHandX, rHandY - 12, 4.0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(2, -62, 2.3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = coatMain;
+      ctx.fillRect(-12, -45, 22, 6);
+      ctx.fillStyle = trimGold;
+      ctx.fillRect(1, -46, 6, 8);
+
+      ctx.fillRect(-15, -79, 12, 4);
+      for (let f = 0; f < 3; f++) ctx.fillRect(-14 + f * 3.5, -75, 1.5, 5);
+
+      ctx.fillStyle = '#fde2d2';
+      ctx.beginPath(); ctx.arc(1, -89, 11.5, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = hairCol;
+      ctx.beginPath();
+      ctx.arc(-1, -91.5, 12.2, Math.PI * 0.78, Math.PI * 2.15);
+      ctx.lineTo(12, -87); ctx.lineTo(5, -90); ctx.lineTo(1, -84); ctx.lineTo(-5, -88);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = hairHi;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(-4, -99); ctx.lineTo(4, -96); ctx.stroke();
+
+      ctx.strokeStyle = '#1e1b2e';
+      ctx.lineWidth = 2.0;
+      if (mode === 'wink' || mode === 'propose') {
+        ctx.beginPath(); ctx.moveTo(4.5, -90); ctx.quadraticCurveTo(9.5, -87.5, 5, -85); ctx.stroke();
+        ctx.fillStyle = 'rgba(244, 114, 182, 0.55)';
+        ctx.fillRect(4, -84, 4.5, 2.2);
+      } else if (mode === 'wrong') {
+        ctx.fillStyle = '#1e1b2e';
+        ctx.fillRect(5.5, -89.5, 3.6, 2.6);
+        ctx.beginPath(); ctx.moveTo(5, -83.5); ctx.lineTo(9.5, -83.5); ctx.stroke();
+      } else {
+        ctx.fillStyle = '#1e1b2e';
+        ctx.fillRect(5.5, -89.5, 3.8, 3.0);
+      }
+
+      if (rank === 'SSS' || rank === 'SS' || isAwakened || isTitle) {
+        ctx.fillStyle = trimGold;
+        ctx.strokeStyle = '#b45309';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(-8.5, -101); ctx.lineTo(-10, -110); ctx.lineTo(-4, -104.5);
+        ctx.lineTo(0, -113); ctx.lineTo(4, -104.5); ctx.lineTo(10, -110); ctx.lineTo(8.5, -101);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+      }
+
+      const breath = Math.sin(phase * 2.8) * 2.2;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      const lHandX = (!isTitle && resultAction === 'peace') ? -18 : -16;
+      const lHandY = (!isTitle && resultAction === 'peace') ? -94 + breath : -46 + breath;
+      ctx.strokeStyle = coatMain;
+      ctx.lineWidth = 7.6;
+      ctx.beginPath(); ctx.moveTo(-9, -71); ctx.lineTo(-17, -58 + breath * 0.4); ctx.lineTo(lHandX, lHandY); ctx.stroke();
+      ctx.fillStyle = '#fde2d2';
+      ctx.beginPath(); ctx.arc(lHandX, lHandY, 3.6, 0, Math.PI * 2); ctx.fill();
+      if (!isTitle && resultAction === 'peace') {
+        ctx.strokeStyle = '#fde2d2';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(lHandX, lHandY - 2); ctx.lineTo(lHandX - 3, lHandY - 10);
+        ctx.moveTo(lHandX + 1, lHandY - 2); ctx.lineTo(lHandX + 4, lHandY - 10);
+        ctx.stroke();
+      }
+
+      let rElbowX = 15, rElbowY = -63 + breath * 0.4;
+      let rHandX = 18, rHandY = -52 + breath;
+      if (isTitle) {
+        rElbowX = 16; rElbowY = -67 + breath * 0.5;
+        rHandX = 20; rHandY = -78 + breath;
+      } else if (resultAction === 'peace') {
+        rElbowX = 18; rElbowY = -78 + breath * 0.5;
+        rHandX = 22; rHandY = -95 + breath;
+      } else if (resultAction === 'cartwheel') {
+        rElbowX = 20; rElbowY = -88;
+        rHandX = 26; rHandY = -104;
+      }
+
+      ctx.strokeStyle = coatMain;
+      ctx.lineWidth = 8.0;
+      ctx.beginPath(); ctx.moveTo(8, -71); ctx.lineTo(rElbowX, rElbowY); ctx.lineTo(rHandX, rHandY); ctx.stroke();
+      ctx.strokeStyle = trimGold;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(rHandX - 3, rHandY + 2); ctx.lineTo(rHandX + 3, rHandY - 1); ctx.stroke();
+
+      ctx.fillStyle = '#fde2d2';
+      ctx.beginPath(); ctx.arc(rHandX, rHandY, 3.8, 0, Math.PI * 2); ctx.fill();
+
+      if (!isTitle && resultAction === 'peace') {
+        ctx.strokeStyle = '#fde2d2';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(rHandX - 1, rHandY - 2); ctx.lineTo(rHandX - 4, rHandY - 10);
+        ctx.moveTo(rHandX + 1, rHandY - 2); ctx.lineTo(rHandX + 4, rHandY - 10);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(rHandX - 1.8, rHandY - 10, 3.8, 11);
+        ctx.fillStyle = trimGold;
+        ctx.beginPath(); ctx.arc(rHandX, rHandY - 12, 4.0, 0, Math.PI * 2); ctx.fill();
+      }
+
+      ctx.restore();
     }
 
-    ctx.restore();
-    }
-
-        const fxCols = isAwakened
+    const fxCols = isAwakened
       ? [colorHex, mixHex(colorHex, '#ffffff', 0.38), mixHex(colorHex, '#fde047', 0.45), '#f472b6', '#ffffff']
       : [colorHex, '#fde047', '#f472b6', '#fbcfe8', '#ffffff'];
-    const pCount = isTitle ? 6 : 10;
+    const pCount = isTitle ? 6
+      : (rank === 'SSS' ? 20 : (rank === 'SS' ? 14 : (rank === 'S' ? 10 : (rank === 'A' ? 6 : 2))));
     for (let i = 0; i < pCount; i++) {
       const t = (phase * 0.22 + i * 0.19) % 1;
-      const px = cx - w * 0.30 + ((i * 59) % (w * 0.60)) + Math.sin(phase * 2.2 + i) * 12;
+      const px = cx - w * 0.35 + ((i * 59) % (w * 0.70)) + Math.sin(phase * 2.2 + i) * 12;
       const py = t * (stageY + 4);
       ctx.save();
       ctx.globalAlpha = 0.88 * (1 - t * 0.28);
@@ -3193,15 +3630,7 @@
       ctx.rotate(phase * 2.2 + i);
       ctx.fillStyle = fxCols[i % fxCols.length];
       if (i % 3 === 0) {
-        ctx.beginPath();
-        for (let k = 0; k < 8; k++) {
-          const a = (k * Math.PI) / 4;
-          const r = k % 2 === 0 ? 6.2 : 2.1;
-          if (k === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
-          else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
-        }
-        ctx.closePath();
-        ctx.fill();
+        drawStar(ctx, 0, 0, 6.2);
       } else {
         ctx.fillRect(-3.8, -1.9, 7.6, 3.8);
       }
@@ -3210,6 +3639,7 @@
 
     ctx.restore();
   }
+
   let nukiAnimRaf = null;
   function stopNukiAnim() {
     if (nukiAnimRaf) { cancelAnimationFrame(nukiAnimRaf); nukiAnimRaf = null; }
@@ -3219,67 +3649,27 @@
     stopNukiAnim();
     const titleStr = (document.getElementById('resTitle')?.textContent || '');
     const mode = snap.proposeOk ? 'propose' : ((snap.wrongFan >= 2 && snap.ok === 0) ? 'wrong' : 'wink');
+    const useThrone = (snap.rank === 'SSS' || !!snap.encoreActive);
+    const resultAction = useThrone ? 'throne'
+      : ((titleStr.includes('しごでき') || titleStr.includes('ファンサマシーン') || titleStr.includes('ファンサの神')) ? 'cartwheel'
+      : ((titleStr.includes('成長中') || titleStr.includes('愛され') || titleStr.includes('他担狩り')) ? 'peace' : 'none'));
+
+    let { w, h, ctx } = syncCanvasDpr(nukiCanvas, 640, 360);
     const t0 = performance.now();
+    let lastDraw = 0;
+    const frameInterval = 33;
 
-    const drawTitleAnim = (ctx, w, h, t) => {
-      const cx = w * 0.55;
-      const cy = h * 0.52;
-      ctx.save();
-      ctx.globalCompositeOperation = 'screen';
-
-      if (titleStr.includes('全方位キラー') || titleStr.includes('神対応')) {
-        // 王冠・サンバースト回転＋金リング
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(t * 0.35);
-        for (let i = 0; i < 12; i++) {
-          const a = (i / 12) * Math.PI * 2;
-          ctx.fillStyle = i % 2 === 0 ? 'rgba(253,224,71,0.16)' : 'rgba(244,114,182,0.12)';
-          ctx.beginPath();
-          ctx.moveTo(0, 0);
-          ctx.lineTo(Math.cos(a - 0.08) * w, Math.sin(a - 0.08) * w);
-          ctx.lineTo(Math.cos(a + 0.08) * w, Math.sin(a + 0.08) * w);
-          ctx.closePath();
-          ctx.fill();
-        }
-        ctx.restore();
-      } else if (titleStr.includes('ときめき') || titleStr.includes('職人')) {
-        // リングは廃止（光芒・紙吹雪のみ）
-      } else if (titleStr.includes('天井席') || titleStr.includes('視力')) {
-        // 流れ星・スキャンライン
-        const u = (t * 0.55) % 1;
-        const sx = w * 0.15 + u * w * 0.75;
-        const sy = h * 0.12 + u * h * 0.45;
-        const g = ctx.createLinearGradient(sx, sy, sx - 65, sy - 22);
-        g.addColorStop(0, '#ffffff');
-        g.addColorStop(1, 'rgba(125,211,252,0)');
-        ctx.strokeStyle = g;
-        ctx.lineWidth = 2.6;
-        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx - 65, sy - 22); ctx.stroke();
-      } else if (titleStr.includes('他担狩り')) {
-        // 赤フラッシュパルス（Dリザルト時は点滅を控えめに）
-        const pulse = (snap.rank === 'D')
-          ? (0.045 + 0.02 * Math.abs(Math.sin(t * 1.5)))
-          : (0.12 + 0.10 * Math.abs(Math.sin(t * 4.5)));
-        ctx.fillStyle = `rgba(244,63,94,${pulse.toFixed(3)})`;
-        ctx.fillRect(0, 0, w, h);
-      } else if (titleStr.includes('お散歩') || titleStr.includes('省エネ')) {
-        // ゆるい横揺れスポット（Dリザルト時は固定寄りで点滅抑制）
-        const ox = (snap.rank === 'D') ? 0 : Math.sin(t * 1.4) * 28;
-        const r = (snap.rank === 'D') ? 76 : 90;
-        const alpha = (snap.rank === 'D') ? 0.11 : 0.22;
-        const g = ctx.createRadialGradient(cx + ox, cy, 8, cx + ox, cy, r);
-        g.addColorStop(0, `rgba(148,163,184,${alpha})`);
-        g.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = g;
-        ctx.beginPath(); ctx.arc(cx + ox, cy, r, 0, Math.PI * 2); ctx.fill();
-      } else {
-        // 成長中・愛され系：きらめきスパークル
-        const s = 0.5 + 0.5 * Math.sin(t * 4.0);
-        ctx.fillStyle = `rgba(253,224,71,${(0.14 + s * 0.14).toFixed(2)})`;
-        ctx.beginPath(); ctx.arc(cx, cy - 10, 64, 0, Math.PI * 2); ctx.fill();
-      }
-      ctx.restore();
+    const drawTitleAnim = (c, cw, ch) => {
+      const cx = cw * 0.5;
+      const cy = ch * 0.52;
+      c.save();
+      c.globalCompositeOperation = 'screen';
+      const g = c.createRadialGradient(cx, cy, 8, cx, cy, 76);
+      g.addColorStop(0, 'rgba(148,163,184,0.11)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = g;
+      c.beginPath(); c.arc(cx, cy, 76, 0, Math.PI * 2); c.fill();
+      c.restore();
     };
 
     const tick = (now) => {
@@ -3287,33 +3677,35 @@
         nukiAnimRaf = null;
         return;
       }
-      const { w, h, ctx } = syncCanvasDpr(nukiCanvas, 640, 360);
-      const t = (now - t0) / 1000;
-      const resultAction = (snap.rank === 'SSS') ? 'throne'
-        : ((titleStr.includes('天井席') || titleStr.includes('職人') || titleStr.includes('ときめき')) ? 'cartwheel'
-        : ((titleStr.includes('成長中') || titleStr.includes('愛され') || titleStr.includes('他担狩り')) ? 'peace' : 'none'));
-      drawIndexStyleVisual(ctx, w, h, {
-        colorHex: snap.colorHex,
-        mode,
-        phase: 1.2 + t * 1.6,
-        isTitle: false,
-        rank: snap.rank,
-        resultAction
-      });
-      drawTitleAnim(ctx, w, h, t);
+      if (now - lastDraw >= frameInterval) {
+        lastDraw = now;
+        const t = (now - t0) / 1000;
+        const throneRise = Math.min(1, t / 0.85);
+        drawIndexStyleVisual(ctx, w, h, {
+          colorHex: snap.colorHex,
+          mode,
+          phase: 1.2 + t * 1.6,
+          isTitle: false,
+          rank: snap.rank,
+          resultAction,
+          throneRise,
+          proposeOk: !!snap.proposeOk
+        });
+        drawTitleAnim(ctx, w, h);
 
-      ctx.save();
-      ctx.strokeStyle = 'rgba(255,255,255,0.65)';
-      ctx.lineWidth = 2.2;
-      const m = 12, b = 16;
-      for (const [sx, sy] of [[m, m], [w - m, m], [m, h - m], [w - m, h - m]]) {
-        const dx = sx < w / 2 ? 1 : -1;
-        const dy = sy < h / 2 ? 1 : -1;
-        ctx.beginPath();
-        ctx.moveTo(sx + dx * b, sy); ctx.lineTo(sx, sy); ctx.lineTo(sx, sy + dy * b);
-        ctx.stroke();
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+        ctx.lineWidth = 2.2;
+        const m = 12, b = 16;
+        for (const [sx, sy] of [[m, m], [w - m, m], [m, h - m], [w - m, h - m]]) {
+          const dx = sx < w / 2 ? 1 : -1;
+          const dy = sy < h / 2 ? 1 : -1;
+          ctx.beginPath();
+          ctx.moveTo(sx + dx * b, sy); ctx.lineTo(sx, sy); ctx.lineTo(sx, sy + dy * b);
+          ctx.stroke();
+        }
+        ctx.restore();
       }
-      ctx.restore();
       nukiAnimRaf = requestAnimationFrame(tick);
     };
     nukiAnimRaf = requestAnimationFrame(tick);
@@ -3342,18 +3734,6 @@
     };
     if (titleIdolRaf) cancelAnimationFrame(titleIdolRaf);
     titleIdolRaf = requestAnimationFrame(draw);
-  }
-  function triggerCamAppeal() {
-    const cao = document.getElementById('camAppealOverlay');
-    if (cao) cao.style.display = 'none';
-    if (camBtnBottom) camBtnBottom.style.display = 'none';
-    if (!state || !state.running) return;
-    state.camTimer = 0;
-    state.score += state.sabiActive ? 450 : 240;
-    if (state.stats) state.stats.camOk++;
-    sfx.cam();
-    spawnSparkleShower(22, true);
-    floatText(`カメラアピール +${state.sabiActive ? 450 : 240}!`, domeViewport.clientWidth/2, domeViewport.clientHeight/2 - 20, '#ffd43b');
   }
 
   function startWithCountdown() {
@@ -3391,7 +3771,7 @@
       } catch (err) {
         console.error('startGame failed:', err);
         showScreen('game');
-    if (screens.game) screens.game.classList.add('active');
+        if (screens.game) screens.game.classList.add('active');
       }
     });
   }
@@ -3401,17 +3781,30 @@
   document.getElementById('openRankingFromResultBtn').onclick = () => setModalOpen('ranking', true);
   document.getElementById('closeDexBtn').onclick = () => setModalOpen(null, false);
   document.getElementById('closeRankingBtn').onclick = () => setModalOpen(null, false);
+  document.getElementById('closeHelpBtn').onclick = () => setModalOpen(null, false);
+
+  const shareXBtn = document.getElementById('shareXBtn');
+  if (shareXBtn) {
+    shareXBtn.addEventListener('click', () => {
+      const { colorName, title, score } = lastResultShare;
+      const text = `${colorName}くんでライブ完走！\n称号：${title}\nスコア：${score} pt\n#上の方も見えてるよ`;
+      const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(GAME_URL)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    });
+  }
+
+  if (muteBtn) muteBtn.addEventListener('click', toggleMute);
+  if (helpBtn) helpBtn.addEventListener('click', () => setModalOpen('help', true));
 
   if (dexModal) dexModal.addEventListener('click', (e) => { if (e.target === dexModal) setModalOpen(null, false); });
   if (rankingModal) rankingModal.addEventListener('click', (e) => { if (e.target === rankingModal) setModalOpen(null, false); });
+  if (helpModal) helpModal.addEventListener('click', (e) => { if (e.target === helpModal) setModalOpen(null, false); });
 
   window.addEventListener('keydown', (e) => {
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') setSide('arena');
     if (e.code === 'ArrowRight' || e.code === 'KeyD') setSide('stand');
   });
 
-
-  // Explicit button bindings (pointerdown + click, guarded against null/missing handlers)
   const bindActionBtn = (el, handler) => {
     if (!el || typeof handler !== 'function') return;
     let lastFire = 0;
@@ -3433,7 +3826,7 @@
     if (buddyPrompt) buddyPrompt.style.display = 'none';
     if (!state || !state.running) return;
     state.buddyActive = 4.0;
-    state.score += 450;
+    state.score += 250;
     state.balance = 0;
     updateBalanceUI();
     if (state.stats) state.stats.buddyOk++;
@@ -3444,24 +3837,23 @@
     }, 210);
     triggerShake();
     spawnSparkleShower(28, true);
-    floatText('仲良しアピール +450 & 不満リセット!', domeViewport.clientWidth / 2, domeViewport.clientHeight / 2, '#f783ac');
+    floatText('仲良しアピール 成功！', domeViewport.clientWidth / 2, domeViewport.clientHeight / 2, '#f783ac');
   };
 
   const handleCamAppealAction = () => {
     const cao = document.getElementById('camAppealOverlay');
     if (cao) cao.style.display = 'none';
-    if (camBtnBottom) camBtnBottom.style.display = 'none';
     if (!state || !state.running) return;
     state.camTimer = 0;
-    state.score += state.sabiActive ? 450 : 240;
+    const camPts = state.sabiActive ? 250 : 150;
+    state.score += camPts;
     if (state.stats) state.stats.camOk++;
     sfx.cam();
     spawnSparkleShower(22, true);
-    floatText(`カメラアピール +${state.sabiActive ? 450 : 240}!`, domeViewport.clientWidth / 2, domeViewport.clientHeight / 2 - 20, '#ffd43b');
+    floatText('カメラアピール成功！', domeViewport.clientWidth / 2, domeViewport.clientHeight / 2 - 20, '#ffd43b');
   };
 
   bindActionBtn(document.getElementById('buddyYes'), handleBuddyYesAction);
-  bindActionBtn(camBtnBottom, handleCamAppealAction);
   bindActionBtn(document.getElementById('camAppealBtn'), handleCamAppealAction);
 })();
 </script>
