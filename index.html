@@ -2486,8 +2486,8 @@
     if (!state || !state.running) return;
     const tapX = e.clientX;
     const tapY = e.clientY;
-    const HIT_RADIUS = 38;       // 自担の吸着半径
-    const WRONG_HIT_RADIUS = 20; // 他担・コロペンは中心付近を押した時だけ誤爆
+    const HIT_RADIUS = 30;       // 38 → 30 に少し絞って連打だけでは吸われにくく調整
+    const WRONG_HIT_RADIUS = 22; // 20 → 22 に微増
 
     let bestMine = null;
     let bestMineDist = Infinity;
@@ -2985,13 +2985,13 @@
     const stats = state.stats || { ok:0, arenaOk:0, standOk:0, pairOk:0, callOk:0, bonusOk:0, ninchiOk:0, wrongFan:0, coropenOk:0, camOk:0, buddyOk:0, buddyWinkOk:0, buddyIgnored:0, proposeOk:0 };
     const effectiveScore = Math.max(0, s);
 
-    // 現実味のあるスコア帯に合わせたランクしきい値
+    // フィーバーの景気良さを維持したままSSSの達成感を出すしきい値
     let rank = 'D';
-    if (effectiveScore >= 10000) rank = 'SSS';
-    else if (effectiveScore >= 7500) rank = 'SS';
-    else if (effectiveScore >= 5500) rank = 'S';
-    else if (effectiveScore >= 3500) rank = 'A';
-    else if (effectiveScore >= 1800) rank = 'B';
+    if (effectiveScore >= 14500) rank = 'SSS';
+    else if (effectiveScore >= 11000) rank = 'SS';
+    else if (effectiveScore >= 8000) rank = 'S';
+    else if (effectiveScore >= 5000) rank = 'A';
+    else if (effectiveScore >= 2500) rank = 'B';
     else if (effectiveScore >= 1) rank = 'C';
     const isHighRank = (rank === 'SSS' || rank === 'SS' || rank === 'S');
 
@@ -3019,11 +3019,11 @@
       quoteHtml = `本日の${selectedColor.name}くん、一度もファンサせず通り過ぎていきました…`;
     } else {
       let stylePhrase = '視界狭め';
-      if (effectiveScore >= 10000) stylePhrase = '最強ファンサマシーン';
-      else if (effectiveScore >= 7500) stylePhrase = '今日も天才';
-      else if (effectiveScore >= 5500) stylePhrase = 'キラキラ笑顔';
-      else if (s >= 3500) stylePhrase = '元気いっぱい';
-      else if (s >= 1800) stylePhrase = 'ちょっとお疲れ';
+      if (effectiveScore >= 14500) stylePhrase = '最強ファンサマシーン';
+      else if (effectiveScore >= 11000) stylePhrase = '今日も天才';
+      else if (effectiveScore >= 8000) stylePhrase = 'キラキラ笑顔';
+      else if (s >= 5000) stylePhrase = '元気いっぱい';
+      else if (s >= 2500) stylePhrase = 'ちょっとお疲れ';
       quoteHtml = `本日の${selectedColor.name}くん、${stylePhrase}でファンサ<span class="q-num">${stats.ok}回</span>！`;
     }
 
