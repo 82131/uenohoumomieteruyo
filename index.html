@@ -384,7 +384,7 @@
     100% { filter: hue-rotate(360deg); }
   }
 
-  /* 1倍解像度に戻し、ペンライトの形が潰れない程度のぼかしに調整 */
+  /* 1倍解像度でペンライトの形をくっきり表示 */
   #domeCanvas {
     position: absolute;
     inset: 0;
@@ -468,6 +468,7 @@
     pointer-events: auto;
     will-change: transform;
     backface-visibility: hidden;
+    padding: 6px 8px 4px; /* 指で押しやすいように透明な当たり判定を拡大 */
   }
   .fan-node .fan-wrap { pointer-events: auto; }
   .fan-node .fan-svg,
@@ -512,8 +513,8 @@
     left: 50%;
     bottom: -4px;
     transform: translateX(-50%);
-    width: 78px;
-    height: 26px;
+    width: 90px;
+    height: 30px;
     z-index: 6;
     pointer-events: none;
     display: flex;
@@ -523,13 +524,13 @@
   }
   .round-uchiwa {
     position: relative;
-    width: 54px;
-    height: 20px;
+    width: 62px;
+    height: 23px;
     border-radius: 999px;
     background: #141420;
     border: 2px solid var(--prop-accent, var(--mc));
     color: #ffffff;
-    font-size: 8.5px;
+    font-size: 9.5px;
     font-weight: 800;
     line-height: 1;
     display: flex;
@@ -568,7 +569,7 @@
     background: #141420;
     color: #fff;
     border: 2px solid var(--mc);
-    font-size: 8.5px;
+    font-size: 9px;
     font-weight: 900;
     padding: 2px 7px;
     white-space: nowrap;
@@ -630,7 +631,7 @@
     border: 1px solid rgba(255,255,255,0.75);
     pointer-events: none;
   }
-  .fan-svg { width: 66px; height: 60px; display: block; }
+  .fan-svg { width: 78px; height: 70px; display: block; }
 
   @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.07); } }
 
@@ -686,27 +687,41 @@
     100% { opacity: 0; transform: translate(-50%, -44px) scale(1.06); }
   }
 
-  #buddyPrompt, #camAppealOverlay {
-    position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);
-    z-index: 16; display: none; align-items: center; justify-content: center;
-    animation: appealBouncePulse 0.65s ease-in-out infinite alternate;
+  /* 下エリアに移動した「肩を組む」「カメラアピール！」ボタン（1列目のファンに絶対被らない） */
+  #eventActionBar {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    min-height: 0;
   }
-  @keyframes appealBouncePulse {
-    0% { transform: translateX(-50%) translateY(0) scale(1); }
-    100% { transform: translateX(-50%) translateY(-5px) scale(1.05); }
+  #buddyPrompt, #camAppealOverlay {
+    position: static;
+    transform: none;
+    z-index: 16;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    animation: appealPopBar 0.55s ease-in-out infinite alternate;
+  }
+  @keyframes appealPopBar {
+    0% { transform: scale(1); }
+    100% { transform: scale(1.03); }
   }
   #buddyPrompt .bp-pill {
-    padding: 8px 18px; border-radius: 999px;
-    background: #2b1322; border: 3px solid #ff85b3;
-    color: #ffd6e7; font-size: 14px; font-weight: 900;
-    box-shadow: 0 4px 14px rgba(255, 107, 157, 0.45);
+    width: 100%;
+    padding: 7px 14px; border-radius: 999px;
+    background: #2b1322; border: 2.5px solid #ff85b3;
+    color: #ffd6e7; font-size: 13.5px; font-weight: 900;
+    box-shadow: 0 3px 10px rgba(255, 107, 157, 0.4);
     cursor: pointer; white-space: nowrap;
   }
   #camAppealOverlay .cam-pill {
-    padding: 8px 18px; border-radius: 999px;
-    background: #2b220c; border: 3px solid #ffd43b;
-    color: #fff3bf; font-size: 14px; font-weight: 900;
-    box-shadow: 0 4px 14px rgba(255, 212, 59, 0.45);
+    width: 100%;
+    padding: 7px 14px; border-radius: 999px;
+    background: #2b220c; border: 2.5px solid #ffd43b;
+    color: #fff3bf; font-size: 13.5px; font-weight: 900;
+    box-shadow: 0 3px 10px rgba(255, 212, 59, 0.4);
     cursor: pointer; white-space: nowrap;
   }
 
@@ -1271,13 +1286,6 @@
       <div id="confettiLayer"></div>
       <div id="danmakuLayer"></div>
 
-      <div id="buddyPrompt">
-        <button class="bp-pill" id="buddyYes" type="button">肩を組む</button>
-      </div>
-      <div id="camAppealOverlay">
-        <button class="cam-pill" id="camAppealBtn" type="button">カメラアピール！</button>
-      </div>
-
       <div id="ringOverlay">
         <div class="ring-box">
           <div class="ring-lid"></div>
@@ -1293,6 +1301,15 @@
     </div>
 
     <div class="controls-bottom">
+      <div id="eventActionBar">
+        <div id="buddyPrompt">
+          <button class="bp-pill" id="buddyYes" type="button">肩を組む</button>
+        </div>
+        <div id="camAppealOverlay">
+          <button class="cam-pill" id="camAppealBtn" type="button">カメラアピール！</button>
+        </div>
+      </div>
+
       <div id="handActionBar">
         <div class="hand-mode-pill" id="idleBarPill"></div>
         <div class="hand-mode-pill" id="festivalBarPill" style="border-color:rgba(255,255,255,0.65);"><span class="rainbow-text" style="-webkit-text-stroke:0; font-size:13.5px;">フィーバータイム！</span></div>
@@ -2029,7 +2046,7 @@
   const nukiCanvas = document.getElementById('nukiCanvas');
   const nukiFlash = document.getElementById('nukiFlash');
 
-  // 通常解像度（1倍）に戻してペンライトの形をくっきり表示
+  // 通常解像度（1倍）でペンライトの形をくっきり表示
   let domeLogicW = 420, domeLogicH = 420;
   function resizeDomeCanvas() {
     const w = domeViewport.clientWidth || (appEl ? appEl.clientWidth : 420) || 420;
@@ -2316,15 +2333,15 @@
     state.fans = [];
     state.pairEls = [];
     const wrongPool = getDistinctWrongColors(selectedColor);
-    const standRows = [25, 37, 49, 61, 73, 85];
-    const arenaRows = [34, 46, 58, 70, 82, 92];
+    const standRows = [24, 36, 48, 60, 72, 83];
+    const arenaRows = [32, 44, 56, 68, 79, 89];
     const cols = 30;
     const colStep = 1.04 / (cols - 1);
     const pairConfigs = [
-      { id: 'p_stand_1', side: 'stand', row: 61, col: 9 },
-      { id: 'p_stand_2', side: 'stand', row: 73, col: 22 },
-      { id: 'p_arena_1', side: 'arena', row: 70, col: 7 },
-      { id: 'p_arena_2', side: 'arena', row: 82, col: 21 }
+      { id: 'p_stand_1', side: 'stand', row: 60, col: 9 },
+      { id: 'p_stand_2', side: 'stand', row: 72, col: 22 },
+      { id: 'p_arena_1', side: 'arena', row: 68, col: 7 },
+      { id: 'p_arena_2', side: 'arena', row: 79, col: 21 }
     ];
     const colColorHistory = { stand: Array.from({ length: cols }, () => []), arena: Array.from({ length: cols }, () => []) };
 
@@ -2353,10 +2370,10 @@
     };
 
     const bonusCols = [4, 10, 15, 20, 26];
-    const bonusRowMap = { 4: 25, 10: 37, 15: 25, 20: 49, 26: 37 };
+    const bonusRowMap = { 4: 24, 10: 36, 15: 24, 20: 48, 26: 36 };
 
     const arenaNinchiCols = [6, 15, 24];
-    const arenaNinchiRowMap = { 6: 46, 15: 58, 24: 70 };
+    const arenaNinchiRowMap = { 6: 44, 15: 56, 24: 68 };
     const spawnRow = (side, yPct, is2F, rowIdx) => {
       let prevMine = false, prevUchiwaId = null;
       const staggerOffset = (rowIdx % 2 === 1) ? colStep * 0.5 : 0;
@@ -2404,7 +2421,7 @@
       }
     };
 
-    for (let rIdx = 0; rIdx < standRows.length; rIdx++) spawnRow('stand', standRows[rIdx], standRows[rIdx] <= 49, rIdx);
+    for (let rIdx = 0; rIdx < standRows.length; rIdx++) spawnRow('stand', standRows[rIdx], standRows[rIdx] <= 48, rIdx);
     for (let rIdx = 0; rIdx < arenaRows.length; rIdx++) spawnRow('arena', arenaRows[rIdx], false, rIdx);
 
     pairConfigs.forEach((pc, idx) => {
@@ -2485,8 +2502,8 @@
       }
       const sx = Math.round(w * (0.5 + rel));
       const sy = Math.round(h * (f.yPct / 100));
-      const depthRatio = Math.max(0, Math.min(1, (f.yPct - 25) / 67));
-      const scale = f.side === 'stand' ? (0.76 + depthRatio * 0.34) : (0.74 + depthRatio * 0.38);
+      const depthRatio = Math.max(0, Math.min(1, (f.yPct - 24) / 65));
+      const scale = f.side === 'stand' ? (0.90 + depthRatio * 0.36) : (0.88 + depthRatio * 0.40);
       const key = `${f.side}_${Math.round(f.yPct)}`;
       if (!byRow.has(key)) byRow.set(key, []);
       byRow.get(key).push({ f, sx, sy, scale, rel });
@@ -2715,7 +2732,7 @@
     if (opp === 'arena') badgeArena.style.display = 'block'; else badgeStand.style.display = 'block';
     const fanObj = createFanNode({
       side: opp, worldT: Math.min(0.95, state.progress + 0.04),
-      yPct: opp === 'stand' ? 49 : 58, is2F: opp === 'stand',
+      yPct: opp === 'stand' ? 48 : 56, is2F: opp === 'stand',
       u: { id:'call', label: uchiwaLabel }, isWrong: false, penColor: selectedColor, type: 'call'
     });
     state.activeCallFan = fanObj;
