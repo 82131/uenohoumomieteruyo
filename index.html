@@ -30,15 +30,19 @@
     --ok: #38d9a9;
     --title-bg: #f4fce3;
   }
-  html, body {
-    touch-action: manipulation;
+  html, body, #app, #gameScreen, #domeViewport, .controls-bottom {
+    touch-action: none;
     overscroll-behavior: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  #resultScreen, .modal-card {
+    touch-action: pan-y;
   }
   * {
     box-sizing: border-box;
     -webkit-tap-highlight-color: transparent;
     user-select: none;
-    touch-action: manipulation;
   }
   #domeViewport, #fanLayer, .fan-node, .pair-container {
     touch-action: none;
@@ -269,6 +273,29 @@
   }
   .secondary-btn:active { transform: scale(0.97); }
 
+  /* リセットボタン（図鑑用） */
+  .dex-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .dex-actions .secondary-btn {
+    margin-top: 0;
+    flex: 1;
+  }
+  .danger-btn {
+    padding: 11px 12px;
+    border: 1.5px solid rgba(255, 92, 119, 0.55);
+    border-radius: 14px;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #ff8fa3;
+    background: rgba(56, 22, 30, 0.65);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .danger-btn:active { transform: scale(0.97); }
+
   /* Game Screen */
   #gameScreen { padding: 0; overflow: hidden; }
 
@@ -355,6 +382,7 @@
     100% { filter: hue-rotate(360deg); }
   }
 
+  /* 0.5倍解像度で描画して引き伸ばすことで、CSS blur と同じぼかし感を負荷ゼロで再現 */
   #domeCanvas {
     position: absolute;
     inset: 0;
@@ -362,7 +390,7 @@
     height: 100%;
     pointer-events: none;
     z-index: 1;
-    filter: blur(1.1px);
+    image-rendering: auto;
   }
 
   #timeGaugeWrap {
@@ -399,7 +427,20 @@
     border-width: 9px 7px 0 7px; border-style: solid; border-color: var(--mc) transparent transparent transparent;
   }
 
-  #fanLayer { position: absolute; inset: 0; z-index: 4; overflow: hidden; contain: layout style; isolation: isolate; }
+  /* GPUレイヤー化してフィーバー中の drop-shadow を滑らかに描画 */
+  #fanLayer {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    overflow: hidden;
+    contain: layout style;
+    isolation: isolate;
+    transform: translateZ(0);
+    will-change: transform, filter;
+  }
+  #domeViewport.mode-festival #fanLayer {
+    filter: drop-shadow(0 0 8px rgba(255, 212, 59, 0.55));
+  }
   #ambientSparkleLayer, #confettiLayer, #danmakuLayer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
   #ambientSparkleLayer { z-index: 10; }
   #confettiLayer { z-index: 11; }
@@ -1380,7 +1421,10 @@
     <div class="dex-progress" id="dexProgress">0 / 16 獲得</div>
     <div class="dex-board" id="dexGrid"></div>
     <div class="dex-detail empty" id="dexHintBox">アイコンをタップすると詳細・ヒントを表示</div>
-    <button class="secondary-btn" id="closeDexBtn" type="button">閉じる</button>
+    <div class="dex-actions">
+      <button class="secondary-btn" id="closeDexBtn" type="button">閉じる</button>
+      <button class="danger-btn" id="resetDexBtn" type="button">図鑑をリセット</button>
+    </div>
   </div>
 </div>
 
@@ -1535,6 +1579,12 @@
       (newTags || []).forEach(t => { if (t && DEX_TAG_SET.has(t)) set.add(t); });
       localStorage.setItem(DEX_STORAGE_KEY, JSON.stringify([...set]));
     } catch (e) {}
+  }
+  function resetDexTags() {
+    if (!confirm('獲得したハッシュタグ図鑑をすべてリセットしますか？\n（この操作は元に戻せません）')) return;
+    try { localStorage.removeItem(DEX_STORAGE_KEY); } catch (e) {}
+    selectedDexTag = null;
+    renderDexModal();
   }
   function renderDexModal() {
     const unlocked = new Set(loadDexTags());
@@ -1978,6 +2028,21 @@
   const nukiCanvas = document.getElementById('nukiCanvas');
   const nukiFlash = document.getElementById('nukiFlash');
 
+  // domeCanvas のサイズは開始時・リサイズ時だけ 0.5倍解像度で設定（自然なぼかし＆超軽量）
+  let domeLogicW = 420, domeLogicH = 420;
+  function resizeDomeCanvas() {
+    const w = domeViewport.clientWidth || (appEl ? appEl.clientWidth : 420) || 420;
+    const h = domeViewport.clientHeight || 460;
+    domeLogicW = w;
+    domeLogicH = h;
+    domeCanvas.width = Math.max(120, Math.round(w * 0.5));
+    domeCanvas.height = Math.max(120, Math.round(h * 0.5));
+    domeCtx.setTransform(0.5, 0, 0, 0.5, 0, 0);
+  }
+  window.addEventListener('resize', () => {
+    if (state && state.running) resizeDomeCanvas();
+  });
+
   let state = {};
   let loopId = null;
   let lastTime = 0;
@@ -2168,9 +2233,11 @@
     setTimeout(() => el.remove(), 820);
   }
 
-  function renderCrowdBackground(w, h, side, progress) {
+  // ファン・ペンライトの数は1人も減らさず、sin計算だけ列ごとにまとめて軽量化
+  function renderCrowdBackground(w, h, side, progress, now) {
     domeCtx.clearRect(0, 0, w, h);
     const scrollPx = progress * w * 3.2;
+    const tBase = now * 0.004;
 
     if (side === 'stand') {
       domeCtx.fillStyle = '#141129';
@@ -2182,9 +2249,11 @@
         const headR = 2.2 + depthT * 5.6;
         const count = Math.floor(54 - depthT * 20);
         const span = w * 1.65, step = span / count;
+        const rowSway = Math.sin(tBase + r * 0.6) * (1.2 + depthT * 2.4);
+        const rowScroll = scrollPx * (0.45 + depthT * 0.55);
         if (r === 8) { domeCtx.fillStyle = '#383059'; domeCtx.fillRect(0, y - 3, w, 6); }
         for (let i = 0; i < count; i++) {
-          const px = ((i * step - scrollPx * (0.45 + depthT * 0.55) + span * 10) % span) - w * 0.32;
+          const px = ((i * step - rowScroll + span * 10) % span) - w * 0.32;
           if (px < -20 || px > w + 20) continue;
           const seed = (r * 37 + i * 19) % 100;
           domeCtx.fillStyle = (seed % 3 === 0) ? '#121024' : '#1b1830';
@@ -2193,7 +2262,7 @@
           const isMine = seed < 26;
           domeCtx.fillStyle = isMine ? selectedColor.hex : COLORS[seed % COLORS.length].hex;
           domeCtx.globalAlpha = isMine ? 0.68 : 0.46;
-          const swayX = Math.sin(performance.now() * 0.004 + r * 0.6 + i * 0.35) * (1.2 + depthT * 2.4);
+          const swayX = (i & 1) ? rowSway : -rowSway * 0.85;
           domeCtx.beginPath(); domeCtx.arc(px + headR * 0.7 + swayX, y - headR * 0.4, headR * 0.68, 0, Math.PI * 2); domeCtx.fill();
           domeCtx.fillRect(px + swayX - 1.1, y - headR * 1.4, 2.2, headR * 2.0);
           domeCtx.globalAlpha = 1;
@@ -2210,8 +2279,10 @@
       for (let r = 0; r < rows; r++) {
         const t = r / (rows - 1), ease = t * t, y = horizon + 8 + ease * (h * 0.66);
         const headR = 1.9 + ease * 7.2, count = Math.floor(58 - ease * 24), span = w * 1.85, step = span / count;
+        const rowSway = Math.sin(tBase + r * 0.6) * (1.2 + ease * 2.4);
+        const rowScroll = scrollPx * (0.28 + ease * 0.72);
         for (let i = 0; i < count; i++) {
-          const px = ((i * step - scrollPx * (0.28 + ease * 0.72) + span * 10) % span) - w * 0.42;
+          const px = ((i * step - rowScroll + span * 10) % span) - w * 0.42;
           if (px < -24 || px > w + 24) continue;
           const seed = (r * 43 + i * 23) % 100;
           domeCtx.fillStyle = (seed % 3 === 0) ? '#100e20' : '#18142e';
@@ -2220,7 +2291,7 @@
           const isMine = seed < 28;
           domeCtx.fillStyle = isMine ? selectedColor.hex : COLORS[seed % COLORS.length].hex;
           domeCtx.globalAlpha = isMine ? 0.68 : 0.46;
-          const swayX = Math.sin(performance.now() * 0.004 + r * 0.6 + i * 0.35) * (1.2 + ease * 2.4);
+          const swayX = (i & 1) ? rowSway : -rowSway * 0.85;
           domeCtx.beginPath(); domeCtx.arc(px + headR * 0.7 + swayX, y - headR * 0.5, headR * 0.7, 0, Math.PI * 2); domeCtx.fill();
           domeCtx.fillRect(px + swayX - 1.1, y - headR * 1.4, 2.2, headR * 2.0);
           domeCtx.globalAlpha = 1;
@@ -2381,8 +2452,8 @@
   }
 
   function updateFanPositions() {
-    const w = domeViewport.clientWidth || 400;
-    const h = domeViewport.clientHeight || 400;
+    const w = domeLogicW || 400;
+    const h = domeLogicH || 400;
     const span = 0.28, limit = 0.64, pairLimit = 0.68;
     const byRow = new Map();
     for (const f of state.fans) {
@@ -2671,9 +2742,7 @@
     updateBalanceUI(); updateFeverUI();
     showScreen('game');
     if (screens.game) screens.game.classList.add('active');
-    const vpW = domeViewport.clientWidth || (appEl ? appEl.clientWidth : 420) || 420;
-    const vpH = domeViewport.clientHeight || 460;
-    domeCanvas.width = vpW; domeCanvas.height = vpH;
+    resizeDomeCanvas();
     buildFloatFans();
     startBgm();
     lastTime = performance.now();
@@ -2728,13 +2797,11 @@
       spawnDanmaku('サビ突入!! 得点アップタイム!!');
     }
 
-    const w = domeCanvas.width = domeViewport.clientWidth || 420;
-    const h = domeCanvas.height = domeViewport.clientHeight || 420;
     const targetSpeedBoost = (state.sabiActive ? 1.38 : 1.0) * (state.festivalActive > 0 ? 1.32 : 1.0) * (state.combo >= 10 ? 1.15 : 1.0);
     state.curSpeedBoost = (state.curSpeedBoost || 1.0) + (targetSpeedBoost - (state.curSpeedBoost || 1.0)) * Math.min(1, dt * 2.5);
     state.scrollOffset = (state.scrollOffset || 0) + dt * 0.0405 * state.curSpeedBoost;
     const bgProgress = (state.progress * 0.65 + (state.scrollOffset % 1) * 0.35);
-    renderCrowdBackground(w, h, state.side, bgProgress);
+    renderCrowdBackground(domeLogicW, domeLogicH, state.side, bgProgress, now);
     updateFanPositions();
 
     const isNukiWindow = state.timeLeft <= 2.5;
@@ -2801,7 +2868,6 @@
     domeViewport.classList.toggle('mode-sabi', isSabi);
     domeViewport.classList.remove('mode-nuki');
     domeViewport.classList.toggle('mode-festival', isFestival && !isBuddy && !isSing);
-    fanLayer.style.filter = isFestival ? 'drop-shadow(0 0 8px rgba(255,212,59,0.55))' : 'none';
 
     festivalBarPill.style.display = (isFestival && !isBuddy && !isSing && !isCam) ? 'block' : 'none';
     sabiBarPill.style.display = (!isFestival && isSabi && !isBuddy && !isSing && !isCam) ? 'block' : 'none';
@@ -3804,6 +3870,7 @@
   document.getElementById('openDexFromResultBtn').onclick = () => setModalOpen('dex', true);
   document.getElementById('openRankingFromResultBtn').onclick = () => setModalOpen('ranking', true);
   document.getElementById('closeDexBtn').onclick = () => setModalOpen(null, false);
+  document.getElementById('resetDexBtn').onclick = resetDexTags;
   document.getElementById('closeRankingBtn').onclick = () => setModalOpen(null, false);
   document.getElementById('closeHelpBtn').onclick = () => setModalOpen(null, false);
 
@@ -3829,11 +3896,19 @@
     if (e.code === 'ArrowRight' || e.code === 'KeyD') setSide('stand');
   });
 
-  // スマホのダブルタップ拡大・ピンチ拡大を防止
+  // iOS Safari 含むスマホでのダブルタップ拡大・2本指ピンチ拡大を完全ブロック
+  document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+  document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
+  document.addEventListener('gestureend', (e) => e.preventDefault(), { passive: false });
+  document.addEventListener('touchstart', (e) => {
+    if (e.touches.length > 1) e.preventDefault();
+  }, { passive: false });
+  document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
+
   let lastTouchEnd = 0;
   document.addEventListener('touchend', (e) => {
     const now = performance.now();
-    if (now - lastTouchEnd <= 320) {
+    if (now - lastTouchEnd <= 450) {
       e.preventDefault();
     }
     lastTouchEnd = now;
