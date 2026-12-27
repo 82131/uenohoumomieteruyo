@@ -353,7 +353,9 @@
     overflow: hidden;
     background: #10101c;
   }
-  #domeViewport.shake { animation: hitShake 0.22s ease-out; }
+  /* 揺れは背景とファンレイヤーだけに掛けて外枠を固定 */
+  #domeViewport.shake #domeCanvas,
+  #domeViewport.shake #fanLayer { animation: hitShake 0.22s ease-out; }
   @keyframes hitShake {
     0% { transform: translate(0, 0); }
     25% { transform: translate(-4px, 3px); }
@@ -361,18 +363,27 @@
     75% { transform: translate(-2px, 2px); }
     100% { transform: translate(0, 0); }
   }
+  /* border太さの変化によるガタつきを解消（box-shadow: inset のみ使用） */
   #modeFrameOverlay {
     position: absolute;
     inset: 0;
     pointer-events: none;
     z-index: 20;
-    border: 0 solid transparent;
+    border: none !important;
+    box-shadow: none;
+    transition: box-shadow 0.15s ease;
   }
-  #domeViewport.mode-singing #modeFrameOverlay { border: 6px solid #9775fa; box-shadow: inset 0 0 14px rgba(151, 117, 250, 0.55); }
-  #domeViewport.mode-buddy #modeFrameOverlay { border: 6px solid #f06595; box-shadow: inset 0 0 14px rgba(240, 101, 149, 0.55); }
+  #domeViewport.mode-singing #modeFrameOverlay {
+    box-shadow: inset 0 0 0 6px #9775fa, inset 0 0 18px rgba(151, 117, 250, 0.55);
+  }
+  #domeViewport.mode-buddy #modeFrameOverlay {
+    box-shadow: inset 0 0 0 6px #f06595, inset 0 0 18px rgba(240, 101, 149, 0.55);
+  }
   #domeViewport.mode-sabi #modeFrameOverlay {
-    border: 7px solid #ffd43b;
-    box-shadow: inset 0 0 16px rgba(255, 212, 59, 0.65);
+    box-shadow: inset 0 0 0 7px #ffd43b, inset 0 0 20px rgba(255, 212, 59, 0.65);
+  }
+  #domeViewport.mode-encore #modeFrameOverlay {
+    box-shadow: inset 0 0 0 7px #ff6b9d, inset 0 0 28px rgba(255, 107, 157, 0.72);
   }
   #domeViewport.mode-festival #modeFrameOverlay,
   .mode-festival #feverBanner {
@@ -1210,10 +1221,6 @@
   .repo-card.perfect-card {
     border-color: #fde047;
     box-shadow: 0 0 22px rgba(253, 224, 71, 0.35);
-  }
-  #domeViewport.mode-encore #modeFrameOverlay {
-    border: 7px solid #ff6b9d;
-    box-shadow: inset 0 0 28px rgba(255, 107, 157, 0.72);
   }
   .encore-hint {
     font-size: 10.5px;
@@ -2338,7 +2345,7 @@
     const wrongPool = getDistinctWrongColors(selectedColor);
     const standRows = [25, 37, 49, 61, 73, 85];
     const arenaRows = [34, 46, 58, 70, 82, 92];
-    const cols = 26;
+    const cols = 26; // 元の密度を維持
     const colStep = 1.04 / (cols - 1);
     const pairConfigs = [
       { id: 'p_stand_1', side: 'stand', row: 61, col: 8 },
@@ -2463,11 +2470,61 @@
 
     el.innerHTML = `<div class="fan-wrap">${buildFanSvg(variant, penHex, false, cfg.type==='bonus')}${propsHtml}</div>`;
     const fanObj = { ...cfg, variant, penColor: { ...cfg.penColor, hex: penHex }, done:false, extraTaps:0, proposeDone:false, visible:false, el };
-    el.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); onFanTap(fanObj); });
-    if (cfg.parent) cfg.parent.appendChild(el);
-    else { fanLayer.appendChild(el); state.fans.push(fanObj); }
+    // 個別 listener は削除し、fanLayer のスマートタップ判定で一括処理（2連含む）
+    if (cfg.parent) {
+      cfg.parent.appendChild(el);
+      state.fans.push(fanObj);
+    } else {
+      fanLayer.appendChild(el);
+      state.fans.push(fanObj);
+    }
     return fanObj;
   }
+
+  // fanLayer での一括スマートタップ判定（見た目を変えずに誤爆ストレスを激減）
+  fanLayer.addEventListener('pointerdown', (e) => {
+    if (!state || !state.running) return;
+    const tapX = e.clientX;
+    const tapY = e.clientY;
+    const HIT_RADIUS = 38;       // 自担の吸着半径
+    const WRONG_HIT_RADIUS = 20; // 他担・コロペンは中心付近を押した時だけ誤爆
+
+    let bestMine = null;
+    let bestMineDist = Infinity;
+    let bestWrong = null;
+    let bestWrongDist = Infinity;
+
+    for (const f of state.fans) {
+      if (!f.visible || f.proposeDone) continue;
+      if (f.done && f.isWrong) continue;
+      if (f.done && state.proposeUsed) continue;
+      if (f.done && f.type !== 'normal') continue;
+
+      const r = f.el.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) continue;
+      const cx = r.left + r.width / 2;
+      const cy = r.top + r.height * 0.58;
+      const d = Math.hypot(tapX - cx, tapY - cy);
+
+      if (!f.isWrong && d <= HIT_RADIUS && d < bestMineDist) {
+        bestMine = f;
+        bestMineDist = d;
+      } else if (f.isWrong && !f.done && d <= WRONG_HIT_RADIUS && d < bestWrongDist) {
+        bestWrong = f;
+        bestWrongDist = d;
+      }
+    }
+
+    if (bestMine) {
+      e.preventDefault();
+      e.stopPropagation();
+      onFanTap(bestMine);
+    } else if (bestWrong) {
+      e.preventDefault();
+      e.stopPropagation();
+      onFanTap(bestWrong);
+    }
+  }, { capture: true });
 
   function wrappedRel(worldT, progress, span) {
     const mod = 1.04;
@@ -2481,6 +2538,10 @@
     const span = 0.28, limit = 0.64, pairLimit = 0.68;
     const byRow = new Map();
     for (const f of state.fans) {
+      if (f.type === 'pair') {
+        f.visible = (f.side === state.side);
+        continue;
+      }
       if (f.side !== state.side) { f.el.style.display = 'none'; f.visible = false; continue; }
       const rel = (f.type === 'call' || f.type === 'bonus') ? (f.worldT - state.progress) / span : wrappedRel(f.worldT, state.progress, span);
       if (rel < -limit || rel > limit) {
