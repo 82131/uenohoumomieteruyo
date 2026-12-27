@@ -2263,8 +2263,10 @@
           domeCtx.fillStyle = isMine ? selectedColor.hex : COLORS[seed % COLORS.length].hex;
           domeCtx.globalAlpha = isMine ? 0.68 : 0.46;
           const swayX = (i & 1) ? rowSway : -rowSway * 0.85;
-          domeCtx.beginPath(); domeCtx.arc(px + headR * 0.7 + swayX, y - headR * 0.4, headR * 0.68, 0, Math.PI * 2); domeCtx.fill();
-          domeCtx.fillRect(px + swayX - 1.1, y - headR * 1.4, 2.2, headR * 2.0);
+          const penX = px + headR * 0.85 + swayX;
+          const penW = Math.max(2.6, headR * 0.55);
+          const penH = headR * 2.1;
+          domeCtx.fillRect(penX - penW / 2, y - headR * 1.7, penW, penH);
           domeCtx.globalAlpha = 1;
         }
       }
@@ -2292,8 +2294,10 @@
           domeCtx.fillStyle = isMine ? selectedColor.hex : COLORS[seed % COLORS.length].hex;
           domeCtx.globalAlpha = isMine ? 0.68 : 0.46;
           const swayX = (i & 1) ? rowSway : -rowSway * 0.85;
-          domeCtx.beginPath(); domeCtx.arc(px + headR * 0.7 + swayX, y - headR * 0.5, headR * 0.7, 0, Math.PI * 2); domeCtx.fill();
-          domeCtx.fillRect(px + swayX - 1.1, y - headR * 1.4, 2.2, headR * 2.0);
+          const penX = px + headR * 0.85 + swayX;
+          const penW = Math.max(2.6, headR * 0.55);
+          const penH = headR * 2.1;
+          domeCtx.fillRect(penX - penW / 2, y - headR * 1.7, penW, penH);
           domeCtx.globalAlpha = 1;
         }
       }
@@ -2314,13 +2318,13 @@
     const wrongPool = getDistinctWrongColors(selectedColor);
     const standRows = [25, 37, 49, 61, 73, 85];
     const arenaRows = [34, 46, 58, 70, 82, 92];
-    const cols = 26;
+    const cols = 30;
     const colStep = 1.04 / (cols - 1);
     const pairConfigs = [
-      { id: 'p_stand_1', side: 'stand', row: 61, col: 8 },
-      { id: 'p_stand_2', side: 'stand', row: 73, col: 19 },
-      { id: 'p_arena_1', side: 'arena', row: 70, col: 6 },
-      { id: 'p_arena_2', side: 'arena', row: 82, col: 18 }
+      { id: 'p_stand_1', side: 'stand', row: 61, col: 9 },
+      { id: 'p_stand_2', side: 'stand', row: 73, col: 22 },
+      { id: 'p_arena_1', side: 'arena', row: 70, col: 7 },
+      { id: 'p_arena_2', side: 'arena', row: 82, col: 21 }
     ];
     const colColorHistory = { stand: Array.from({ length: cols }, () => []), arena: Array.from({ length: cols }, () => []) };
 
@@ -2348,11 +2352,11 @@
       return chosen;
     };
 
-    const bonusCols = [4, 9, 13, 18, 22];
-    const bonusRowMap = { 4: 25, 9: 37, 13: 25, 18: 49, 22: 37 };
+    const bonusCols = [4, 10, 15, 20, 26];
+    const bonusRowMap = { 4: 25, 10: 37, 15: 25, 20: 49, 26: 37 };
 
-    const arenaNinchiCols = [5, 13, 21];
-    const arenaNinchiRowMap = { 5: 46, 13: 58, 21: 70 };
+    const arenaNinchiCols = [6, 15, 24];
+    const arenaNinchiRowMap = { 6: 46, 15: 58, 24: 70 };
     const spawnRow = (side, yPct, is2F, rowIdx) => {
       let prevMine = false, prevUchiwaId = null;
       const staggerOffset = (rowIdx % 2 === 1) ? colStep * 0.5 : 0;
@@ -2462,14 +2466,20 @@
       if (rel < -limit || rel > limit) {
         f.el.style.display = 'none';
         f.visible = false;
-        if (f.type === 'normal' && f.done && !f.proposeDone) {
+        // 特殊ファン・誤爆済みも含めて画面外に出たら未タップ状態にリセット（DOMを増やさず再利用）
+        if (f.done && !f.proposeDone) {
           f.done = false;
           f.extraTaps = 0;
           f.el.classList.remove('done', 'wrong-done', 'propose-mode');
           delete f.el.dataset.canPropose;
           f.el.style.pointerEvents = '';
-          const accentHex = f.isWrong ? f.penColor.hex : selectedColor.hex;
-          f.el.innerHTML = `<div class="fan-wrap">${buildFanSvg(f.variant, f.penColor.hex, false, false)}<div class="fan-props-row" style="--prop-accent:${accentHex};"><div class="round-uchiwa"><span>${f.u.label}</span></div><div class="hand-penlight" style="background:${f.penColor.hex}; box-shadow:0 0 10px ${f.penColor.hex};"></div></div></div>`;
+          const isSpecial = (f.type === 'bonus' || f.type === 'pair' || f.type === 'call');
+          if (f.type === 'bonus') f.el.classList.add('bonus');
+          if (f.type === 'pair') f.el.classList.add('pair-glow');
+          if (f.type === 'call') f.el.classList.add('call-mine');
+          const accentHex = isSpecial ? selectedColor.hex : (f.isWrong ? f.penColor.hex : selectedColor.hex);
+          const pairTagHtml = (f.type === 'pair') ? '<span class="u-tag">2連</span>' : '';
+          f.el.innerHTML = `<div class="fan-wrap">${buildFanSvg(f.variant, f.penColor.hex, false, f.type==='bonus')}<div class="fan-props-row" style="--prop-accent:${accentHex};"><div class="round-uchiwa">${pairTagHtml}<span>${f.u.label}</span></div><div class="hand-penlight" style="background:${f.penColor.hex}; box-shadow:0 0 10px ${f.penColor.hex};"></div></div></div>`;
         }
         continue;
       }
