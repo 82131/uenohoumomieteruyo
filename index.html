@@ -304,19 +304,21 @@
     justify-content: space-between;
     align-items: center;
     gap: 8px;
-    padding: 7px 50px 7px 12px;
+    padding: 5px 50px 5px 10px;
     background: var(--panel);
     border-bottom: 1px solid var(--border);
     z-index: 8;
-    height: 44px;
+    height: 42px;
     flex-shrink: 0;
   }
-  .score-inline { display: flex; align-items: baseline; gap: 5px; }
+  .score-inline { display: flex; align-items: baseline; gap: 4px; flex-shrink: 0; }
+  .hud-combo-inline { display: flex; align-items: baseline; gap: 3px; flex-shrink: 0; }
   .hud-label { font-size: 10px; color: var(--muted); font-weight: 700; }
-  #scoreVal { font-size: 20px; font-weight: 900; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; }
+  #scoreVal { font-size: 18px; font-weight: 900; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; }
+  #comboVal { font-size: 17px; font-weight: 900; line-height: 1; color: #74c0fc; font-variant-numeric: tabular-nums; }
   .fever-wrap {
     flex: 1;
-    max-width: 135px;
+    min-width: 90px;
     display: flex;
     flex-direction: column;
     gap: 2px;
@@ -329,7 +331,7 @@
     color: var(--muted);
   }
   .fever-track {
-    height: 6px;
+    height: 7px;
     background: #2b2b40;
     border-radius: 999px;
     overflow: hidden;
@@ -382,7 +384,7 @@
     100% { filter: hue-rotate(360deg); }
   }
 
-  /* 0.5倍解像度で描画して引き伸ばすことで、CSS blur と同じぼかし感を負荷ゼロで再現 */
+  /* 1倍解像度に戻し、ペンライトの形が潰れない程度のぼかしに調整 */
   #domeCanvas {
     position: absolute;
     inset: 0;
@@ -390,7 +392,7 @@
     height: 100%;
     pointer-events: none;
     z-index: 1;
-    image-rendering: auto;
+    filter: blur(0.6px);
   }
 
   #timeGaugeWrap {
@@ -727,17 +729,18 @@
   @keyframes openLid { from { transform: rotateX(85deg); } to { transform: rotateX(-25deg); } }
   .ring-text { margin-top: 12px; font-size: 18px; font-weight: 900; color: #ffd43b; }
 
-  /* Bottom Action Bar */
+  /* Bottom Action Bar（スリム化してプレイ画面を拡大） */
   .controls-bottom {
-    display: flex; flex-direction: column; gap: 7px; padding: 7px 14px calc(13px + env(safe-area-inset-bottom, 0px));
+    display: flex; flex-direction: column; gap: 5px;
+    padding: 5px 12px calc(10px + env(safe-area-inset-bottom, 0px));
     background: var(--panel); border-top: 1px solid var(--border); z-index: 8; flex-shrink: 0;
   }
-  #handActionBar { display: flex; gap: 8px; align-items: center; justify-content: center; height: 34px; }
+  #handActionBar { display: flex; gap: 6px; align-items: center; justify-content: center; height: 28px; }
   .hand-mode-pill {
-    flex: 1; height: 34px; line-height: 32px; border-radius: 999px;
-    font-size: 14px; font-weight: 900; text-align: center;
+    flex: 1; height: 28px; line-height: 26px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 900; text-align: center;
     background: rgba(14, 14, 24, 0.88); border: 1.5px solid rgba(255,255,255,0.28);
-    display: none; white-space: nowrap; padding: 0 14px;
+    display: none; white-space: nowrap; padding: 0 12px;
     text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
   }
   #singBarPill { color: #b197fc; border-color: #9775fa; }
@@ -759,28 +762,26 @@
   #idleBarPill { display: block; background: #1c1c28; border-color: #2f2f42; color: #8b8ba6; font-size: 11px; }
 
   .hand-stats { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .hand-combo-box { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
-  #comboVal { font-size: 19px; font-weight: 900; line-height: 1; color: #74c0fc; }
 
-  .balance-wrap { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+  .balance-wrap { flex: 1; display: flex; flex-direction: column; gap: 2px; }
   .balance-labels { display: flex; justify-content: space-between; font-size: 9px; color: var(--muted); font-weight: 800; }
   .balance-bar {
-    position: relative; width: 100%; height: 12px;
+    position: relative; width: 100%; height: 10px;
     background: #2a2a3c;
     border-radius: 999px; border: 1px solid var(--border);
   }
   .balance-center { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: #9e9eb8; transform: translateX(-50%); }
   .balance-knob {
-    position: absolute; top: 50%; left: 50%; width: 14px; height: 14px;
+    position: absolute; top: 50%; left: 50%; width: 13px; height: 13px;
     border-radius: 50%; background: #fff; border: 2.5px solid var(--mc);
     transform: translate(-50%, -50%); transition: left 0.16s ease-out;
   }
 
   .switch-row { display: flex; gap: 10px; }
   .side-btn {
-    flex: 1; padding: 15px 8px; border-radius: 14px;
+    flex: 1; padding: 12px 8px; border-radius: 14px;
     border: 2px solid #45455a; background: var(--panel-2);
-    color: #c6c6d8; font-size: 15px; font-weight: 900;
+    color: #c6c6d8; font-size: 14px; font-weight: 900;
     cursor: pointer; display: flex; align-items: center; justify-content: center;
     gap: 6px; position: relative; transition: transform 0.08s, border-color 0.12s, background 0.12s;
   }
@@ -1241,12 +1242,16 @@
         <span class="hud-label">スコア</span>
         <span id="scoreVal">0</span>
       </div>
-      <div class="fever-wrap" id="feverWrap" style="max-width:none; flex:1; margin-left:6px;">
+      <div class="hud-combo-inline">
+        <span class="hud-label">コンボ</span>
+        <span id="comboVal">0</span>
+      </div>
+      <div class="fever-wrap" id="feverWrap">
         <div class="fever-label">
           <span id="feverLabelText">FEVER</span>
           <span id="feverPctText">0%</span>
         </div>
-        <div class="fever-track" style="height:8px;"><div id="feverFill"></div></div>
+        <div class="fever-track"><div id="feverFill"></div></div>
       </div>
     </div>
 
@@ -1290,17 +1295,13 @@
     <div class="controls-bottom">
       <div id="handActionBar">
         <div class="hand-mode-pill" id="idleBarPill"></div>
-        <div class="hand-mode-pill" id="festivalBarPill" style="border-color:rgba(255,255,255,0.65);"><span class="rainbow-text" style="-webkit-text-stroke:0; font-size:15px;">フィーバータイム！</span></div>
+        <div class="hand-mode-pill" id="festivalBarPill" style="border-color:rgba(255,255,255,0.65);"><span class="rainbow-text" style="-webkit-text-stroke:0; font-size:13.5px;">フィーバータイム！</span></div>
         <div class="hand-mode-pill" id="sabiBarPill">サビ突入</div>
         <div class="hand-mode-pill" id="singBarPill">歌唱中</div>
         <div class="hand-mode-pill" id="buddyBarPill">肩組み中</div>
       </div>
 
       <div class="hand-stats">
-        <div class="hand-combo-box">
-          <span class="hud-label">コンボ</span>
-          <span id="comboVal">0</span>
-        </div>
         <div class="balance-wrap">
           <div class="balance-labels">
             <span>アリーナ不満</span>
@@ -2028,16 +2029,16 @@
   const nukiCanvas = document.getElementById('nukiCanvas');
   const nukiFlash = document.getElementById('nukiFlash');
 
-  // domeCanvas のサイズは開始時・リサイズ時だけ 0.5倍解像度で設定（自然なぼかし＆超軽量）
+  // 通常解像度（1倍）に戻してペンライトの形をくっきり表示
   let domeLogicW = 420, domeLogicH = 420;
   function resizeDomeCanvas() {
     const w = domeViewport.clientWidth || (appEl ? appEl.clientWidth : 420) || 420;
     const h = domeViewport.clientHeight || 460;
     domeLogicW = w;
     domeLogicH = h;
-    domeCanvas.width = Math.max(120, Math.round(w * 0.5));
-    domeCanvas.height = Math.max(120, Math.round(h * 0.5));
-    domeCtx.setTransform(0.5, 0, 0, 0.5, 0, 0);
+    domeCanvas.width = w;
+    domeCanvas.height = h;
+    domeCtx.setTransform(1, 0, 0, 1, 0, 0);
   }
   window.addEventListener('resize', () => {
     if (state && state.running) resizeDomeCanvas();
@@ -2233,7 +2234,6 @@
     setTimeout(() => el.remove(), 820);
   }
 
-  // ファン・ペンライトの数は1人も減らさず、sin計算だけ列ごとにまとめて軽量化
   function renderCrowdBackground(w, h, side, progress, now) {
     domeCtx.clearRect(0, 0, w, h);
     const scrollPx = progress * w * 3.2;
@@ -3896,7 +3896,7 @@
     if (e.code === 'ArrowRight' || e.code === 'KeyD') setSide('stand');
   });
 
-  // iOS Safari 含むスマホでのダブルタップ拡大・2本指ピンチ拡大を完全ブロック
+  // iOS Safari 含むスマホでの2本指ピンチ拡大・ダブルクリック拡大を防止（連打を止める touchend ブロックは撤去）
   document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
   document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
   document.addEventListener('gestureend', (e) => e.preventDefault(), { passive: false });
@@ -3904,15 +3904,6 @@
     if (e.touches.length > 1) e.preventDefault();
   }, { passive: false });
   document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
-
-  let lastTouchEnd = 0;
-  document.addEventListener('touchend', (e) => {
-    const now = performance.now();
-    if (now - lastTouchEnd <= 450) {
-      e.preventDefault();
-    }
-    lastTouchEnd = now;
-  }, { passive: false });
 
   const bindActionBtn = (el, handler) => {
     if (!el || typeof handler !== 'function') return;
