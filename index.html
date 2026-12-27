@@ -1519,26 +1519,68 @@
   function setLastScore(score) {
     try { localStorage.setItem(LAST_SCORE_KEY, String(Math.round(score))); } catch (e) {}
   }
+
+  // XSS対策済みランキング描画（document.createElement + textContent）
   async function renderRanking() {
     const el = document.getElementById('rankingList');
     if (!el) return;
-    el.innerHTML = '<div style="color:var(--muted); text-align:center; padding:12px 0;">ランキングを読み込み中...</div>';
+
+    el.textContent = '';
+    const loadingDiv = document.createElement('div');
+    loadingDiv.style.cssText = 'color:var(--muted); text-align:center; padding:12px 0;';
+    loadingDiv.textContent = 'ランキングを読み込み中...';
+    el.appendChild(loadingDiv);
+
     const globalList = await fetchGlobalRanking();
     const list = (globalList && globalList.length > 0) ? globalList : loadRanking();
     const label = (globalList !== null) ? '🌐 みんなの上位10件' : '📱 この端末の記録（オフライン）';
+
+    el.textContent = '';
+
+    const labelDiv = document.createElement('div');
+    labelDiv.style.cssText = 'color:var(--muted); font-size:11px; text-align:center; margin-bottom:6px;';
+    labelDiv.textContent = label;
+    el.appendChild(labelDiv);
+
     if (!list || list.length === 0) {
-      el.innerHTML = `<div style="color:var(--muted); font-size:11px; text-align:center; margin-bottom:6px;">${label}</div><div style="color:var(--muted); text-align:center; padding:12px 0;">まだ記録がありません</div>`;
+      const emptyDiv = document.createElement('div');
+      emptyDiv.style.cssText = 'color:var(--muted); text-align:center; padding:12px 0;';
+      emptyDiv.textContent = 'まだ記録がありません';
+      el.appendChild(emptyDiv);
       return;
     }
-    el.innerHTML = `<div style="color:var(--muted); font-size:11px; text-align:center; margin-bottom:6px;">${label}</div>` + list.map((item, i) => `
-      <div class="rank-row">
-        <div class="rank-row-top">
-          <span>${i + 1}位 ${item.name}</span>
-          <span class="r-pts">${item.score} pt</span>
-        </div>
-        ${item.title ? `<div class="rank-row-title">${item.title}</div>` : ''}
-      </div>
-    `).join('');
+
+    const frag = document.createDocumentFragment();
+    list.forEach((item, i) => {
+      const row = document.createElement('div');
+      row.className = 'rank-row';
+
+      const top = document.createElement('div');
+      top.className = 'rank-row-top';
+
+      const nameSpan = document.createElement('span');
+      const safeName = String(item && item.name != null ? item.name : '');
+      nameSpan.textContent = `${i + 1}位 ${safeName}`;
+
+      const ptsSpan = document.createElement('span');
+      ptsSpan.className = 'r-pts';
+      const safeScore = Number(item && item.score) || 0;
+      ptsSpan.textContent = `${safeScore} pt`;
+
+      top.appendChild(nameSpan);
+      top.appendChild(ptsSpan);
+      row.appendChild(top);
+
+      if (item && item.title) {
+        const titleDiv = document.createElement('div');
+        titleDiv.className = 'rank-row-title';
+        titleDiv.textContent = String(item.title);
+        row.appendChild(titleDiv);
+      }
+
+      frag.appendChild(row);
+    });
+    el.appendChild(frag);
   }
 
   // B-3: ハッシュタグ図鑑（全16種・4x4 ミニSVGアイコンボード）
@@ -2348,7 +2390,7 @@
     const wrongPool = getDistinctWrongColors(selectedColor);
     const standRows = [25, 37, 49, 61, 73, 85];
     const arenaRows = [34, 46, 58, 70, 82, 92];
-    const cols = 26; // 元の密度を維持
+    const cols = 26;
     const colStep = 1.04 / (cols - 1);
     const pairConfigs = [
       { id: 'p_stand_1', side: 'stand', row: 61, col: 8 },
@@ -2473,7 +2515,6 @@
 
     el.innerHTML = `<div class="fan-wrap">${buildFanSvg(variant, penHex, false, cfg.type==='bonus')}${propsHtml}</div>`;
     const fanObj = { ...cfg, variant, penColor: { ...cfg.penColor, hex: penHex }, done:false, extraTaps:0, proposeDone:false, visible:false, el };
-    // 個別 listener は削除し、fanLayer のスマートタップ判定で一括処理（2連含む）
     if (cfg.parent) {
       cfg.parent.appendChild(el);
       state.fans.push(fanObj);
@@ -2489,8 +2530,8 @@
     if (!state || !state.running) return;
     const tapX = e.clientX;
     const tapY = e.clientY;
-    const HIT_RADIUS = 30;       // 38 → 30 に少し絞って連打だけでは吸われにくく調整
-    const WRONG_HIT_RADIUS = 22; // 20 → 22 に微増
+    const HIT_RADIUS = 30;
+    const WRONG_HIT_RADIUS = 22;
 
     let bestMine = null;
     let bestMineDist = Infinity;
@@ -2550,6 +2591,21 @@
       if (rel < -limit || rel > limit) {
         f.el.style.display = 'none';
         f.visible = false;
+        // 画面外に出たファンを未タップ状態にリセットして2周目も自然な新規ファンとして流す
+        if (f.done && !f.proposeDone) {
+          f.done = false;
+          f.extraTaps = 0;
+          f.el.classList.remove('done', 'wrong-done', 'propose-mode');
+          delete f.el.dataset.canPropose;
+          f.el.style.pointerEvents = '';
+          const isSpecial = (f.type === 'bonus' || f.type === 'pair' || f.type === 'call');
+          if (f.type === 'bonus') f.el.classList.add('bonus');
+          if (f.type === 'pair') f.el.classList.add('pair-glow');
+          if (f.type === 'call') f.el.classList.add('call-mine');
+          const accentHex = isSpecial ? selectedColor.hex : (f.isWrong ? f.penColor.hex : selectedColor.hex);
+          const pairTagHtml = (f.type === 'pair') ? '<span class="u-tag">2連</span>' : '';
+          f.el.innerHTML = `<div class="fan-wrap">${buildFanSvg(f.variant, f.penColor.hex, false, f.type==='bonus')}<div class="fan-props-row" style="--prop-accent:${accentHex};"><div class="round-uchiwa">${pairTagHtml}<span>${f.u.label}</span></div><div class="hand-penlight" style="background:${f.penColor.hex}; box-shadow:0 0 10px ${f.penColor.hex};"></div></div></div>`;
+        }
         continue;
       }
       const sx = Math.round(w * (0.5 + rel));
@@ -2973,7 +3029,8 @@
     const stats = state.stats || { ok:0, arenaOk:0, standOk:0, pairOk:0, callOk:0, bonusOk:0, ninchiOk:0, wrongFan:0, coropenOk:0, camOk:0, buddyOk:0, buddyWinkOk:0, buddyIgnored:0, proposeOk:0 };
     const effectiveScore = Math.max(0, s);
 
- 　　let rank = 'D';
+    // PC・スマホのバランスを考慮したランクしきい値
+    let rank = 'D';
     if (effectiveScore >= 16000) rank = 'SSS';
     else if (effectiveScore >= 12000) rank = 'SS';
     else if (effectiveScore >= 8000) rank = 'S';
@@ -3006,8 +3063,8 @@
       quoteHtml = `本日の${selectedColor.name}くん、一度もファンサせず通り過ぎていきました…`;
     } else {
       let stylePhrase = '視界狭め';
-      if (effectiveScore >= 14500) stylePhrase = '最強ファンサマシーン';
-      else if (effectiveScore >= 11000) stylePhrase = '今日も天才';
+      if (effectiveScore >= 16000) stylePhrase = '最強ファンサマシーン';
+      else if (effectiveScore >= 12000) stylePhrase = '今日も天才';
       else if (effectiveScore >= 8000) stylePhrase = 'キラキラ笑顔';
       else if (s >= 5000) stylePhrase = '元気いっぱい';
       else if (s >= 2500) stylePhrase = 'ちょっとお疲れ';
