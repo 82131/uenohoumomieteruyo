@@ -30,6 +30,10 @@
     --ok: #38d9a9;
     --title-bg: #f4fce3;
   }
+  html, body {
+    touch-action: manipulation;
+    overscroll-behavior: none;
+  }
   * {
     box-sizing: border-box;
     -webkit-tap-highlight-color: transparent;
@@ -418,7 +422,6 @@
     align-items: center;
     cursor: pointer;
     z-index: 5;
-    transition: transform 0.08s;
     pointer-events: auto;
     will-change: transform;
     backface-visibility: hidden;
@@ -433,6 +436,13 @@
     z-index: 1 !important;
   }
   .fan-node.done .fan-wrap { animation: fanJump 0.3s ease-out 2; }
+  .fan-node.wrong-done,
+  .fan-node.propose-done {
+    pointer-events: none !important;
+  }
+  .fan-node.done:not([data-can-propose="1"]) {
+    pointer-events: none !important;
+  }
   .fan-node.done .uchiwa-sign,
   .fan-node.done .round-uchiwa,
   .fan-node.wrong-done .uchiwa-sign,
@@ -440,7 +450,6 @@
     pointer-events: none;
   }
   @keyframes fanJump { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
-  .fan-node.propose-done { pointer-events: none; }
 
   .pair-container {
     position: absolute; transform: translate(-50%, -100%);
@@ -2027,7 +2036,7 @@
   }
 
   function updateAmbientSparkles(combo, isSabi=false) {
-    let target = isSabi ? 30 : (combo >= 5 ? 24 : (combo >= 3 ? 14 : (combo >= 1 ? 6 : 0)));
+    let target = isSabi ? 14 : (combo >= 5 ? 10 : (combo >= 3 ? 6 : (combo >= 1 ? 3 : 0)));
     while (ambientSparkleLayer.children.length > target) ambientSparkleLayer.lastChild.remove();
     const syms = ['✦', '★', '♥', '✧', '♡'];
     const palette = [selectedColor.hex, '#ffd43b', '#ff85b3', '#ffffff', '#74c0fc', '#b197fc'];
@@ -2063,7 +2072,7 @@
 
     const palette = [selectedColor.hex, '#ffd43b', '#ffffff', '#ff85b3', '#74c0fc', '#b197fc'];
     const spawnBatch = () => {
-      if (resultSparkleLayer.children.length > 75) return;
+      if (resultSparkleLayer.children.length > 40) return;
       for (let i = 0; i < config.count; i++) {
         const el = document.createElement('div');
         el.className = 'res-sparkle';
@@ -2086,7 +2095,7 @@
     const symbols = ['★', '♥', '✦', '♡', '✧', '♪'];
     const palette = [selectedColor.hex, '#fde047', '#f472b6', '#fbcfe8', '#7dd3fc', '#ffffff'];
     for (let i = 0; i < amount; i++) {
-      if (confettiLayer.children.length > 95) break;
+      if (confettiLayer.children.length > 40) break;
       const el = document.createElement('div');
       if (heavyFestival || i % 2 === 0) {
         el.className = 'sparkle-fall';
@@ -2386,6 +2395,8 @@
           f.done = false;
           f.extraTaps = 0;
           f.el.classList.remove('done', 'wrong-done', 'propose-mode');
+          delete f.el.dataset.canPropose;
+          f.el.style.pointerEvents = '';
           const accentHex = f.isWrong ? f.penColor.hex : selectedColor.hex;
           f.el.innerHTML = `<div class="fan-wrap">${buildFanSvg(f.variant, f.penColor.hex, false, false)}<div class="fan-props-row" style="--prop-accent:${accentHex};"><div class="round-uchiwa"><span>${f.u.label}</span></div><div class="hand-penlight" style="background:${f.penColor.hex}; box-shadow:0 0 10px ${f.penColor.hex};"></div></div></div>`;
         }
@@ -2450,6 +2461,11 @@
       } else if (fan.extraTaps >= 3) {
         state.proposeUsed = true; fan.proposeDone = true;
         el.classList.add('propose-done'); el.classList.remove('propose-mode');
+        delete el.dataset.canPropose;
+        document.querySelectorAll('.fan-node.done').forEach(node => {
+          delete node.dataset.canPropose;
+          node.style.pointerEvents = 'none';
+        });
         const signEl = el.querySelector('.round-uchiwa, .uchiwa-sign');
         if (signEl) {
           signEl.textContent = '一生推す!';
@@ -2475,6 +2491,8 @@
       const labelTxt = fan.isCoropen ? 'コロペン' : '誤爆!';
       const floatTxt = fan.isCoropen ? 'コロペン誤爆！' : '誤爆！';
       fan.done = true; el.classList.add('wrong-done');
+      delete el.dataset.canPropose;
+      el.style.pointerEvents = 'none';
       el.innerHTML = `<div class="fan-wrap">${buildFanSvg(fVariantSafe(fan), fan.penColor.hex, false, false)}<div class="fan-props-row"><div class="round-uchiwa"><span>${labelTxt}</span></div></div></div>`;
       const basePen = 180;
       const pen = isRiskMode ? basePen * 2 : basePen;
@@ -2489,6 +2507,12 @@
     }
 
     fan.done = true; el.classList.add('done'); el.classList.remove('bonus', 'pair-glow', 'call-mine');
+    if (!state.proposeUsed && fan.type === 'normal' && !fan.isWrong) {
+      el.dataset.canPropose = '1';
+    } else {
+      delete el.dataset.canPropose;
+      el.style.pointerEvents = 'none';
+    }
     el.querySelector('.fan-wrap').innerHTML = `${buildFanSvg(fan.variant, fan.penColor.hex, true, false)}<div class="fan-props-row"><div class="round-uchiwa"><span>キャーッ!</span></div></div>`;
 
     state.combo++;
@@ -3804,6 +3828,16 @@
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') setSide('arena');
     if (e.code === 'ArrowRight' || e.code === 'KeyD') setSide('stand');
   });
+
+  // スマホのダブルタップ拡大・ピンチ拡大を防止
+  let lastTouchEnd = 0;
+  document.addEventListener('touchend', (e) => {
+    const now = performance.now();
+    if (now - lastTouchEnd <= 320) {
+      e.preventDefault();
+    }
+    lastTouchEnd = now;
+  }, { passive: false });
 
   const bindActionBtn = (el, handler) => {
     if (!el || typeof handler !== 'function') return;
