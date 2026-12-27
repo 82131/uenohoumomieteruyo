@@ -457,6 +457,7 @@
     100% { opacity: 0.98; transform: scale(1.25) translateY(-8px); }
   }
 
+  /* 余計な透明paddingを削除してタップの横取りを解消 */
   .fan-node {
     position: absolute;
     transform: translate(-50%, -100%);
@@ -468,7 +469,7 @@
     pointer-events: auto;
     will-change: transform;
     backface-visibility: hidden;
-    padding: 6px 8px 4px; /* 指で押しやすいように透明な当たり判定を拡大 */
+    padding: 0;
   }
   .fan-node .fan-wrap { pointer-events: auto; }
   .fan-node .fan-svg,
@@ -513,8 +514,8 @@
     left: 50%;
     bottom: -4px;
     transform: translateX(-50%);
-    width: 90px;
-    height: 30px;
+    width: 78px;
+    height: 26px;
     z-index: 6;
     pointer-events: none;
     display: flex;
@@ -524,13 +525,13 @@
   }
   .round-uchiwa {
     position: relative;
-    width: 62px;
-    height: 23px;
+    width: 54px;
+    height: 20px;
     border-radius: 999px;
     background: #141420;
     border: 2px solid var(--prop-accent, var(--mc));
     color: #ffffff;
-    font-size: 9.5px;
+    font-size: 8.5px;
     font-weight: 800;
     line-height: 1;
     display: flex;
@@ -569,7 +570,7 @@
     background: #141420;
     color: #fff;
     border: 2px solid var(--mc);
-    font-size: 9px;
+    font-size: 8.5px;
     font-weight: 900;
     padding: 2px 7px;
     white-space: nowrap;
@@ -631,7 +632,7 @@
     border: 1px solid rgba(255,255,255,0.75);
     pointer-events: none;
   }
-  .fan-svg { width: 78px; height: 70px; display: block; }
+  .fan-svg { width: 66px; height: 60px; display: block; }
 
   @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.07); } }
 
@@ -687,12 +688,14 @@
     100% { opacity: 0; transform: translate(-50%, -44px) scale(1.06); }
   }
 
-  /* 下エリアに移動した「肩を組む」「カメラアピール！」ボタン（1列目のファンに絶対被らない） */
+  /* 高さを完全固定して、ボタン出現・消滅時のガタつき（枠の移動）をゼロにする */
   #eventActionBar {
     display: flex;
     justify-content: center;
+    align-items: center;
     gap: 8px;
-    min-height: 0;
+    height: 36px;
+    flex-shrink: 0;
   }
   #buddyPrompt, #camAppealOverlay {
     position: static;
@@ -2333,15 +2336,15 @@
     state.fans = [];
     state.pairEls = [];
     const wrongPool = getDistinctWrongColors(selectedColor);
-    const standRows = [24, 36, 48, 60, 72, 83];
-    const arenaRows = [32, 44, 56, 68, 79, 89];
-    const cols = 30;
+    const standRows = [25, 37, 49, 61, 73, 85];
+    const arenaRows = [34, 46, 58, 70, 82, 92];
+    const cols = 26;
     const colStep = 1.04 / (cols - 1);
     const pairConfigs = [
-      { id: 'p_stand_1', side: 'stand', row: 60, col: 9 },
-      { id: 'p_stand_2', side: 'stand', row: 72, col: 22 },
-      { id: 'p_arena_1', side: 'arena', row: 68, col: 7 },
-      { id: 'p_arena_2', side: 'arena', row: 79, col: 21 }
+      { id: 'p_stand_1', side: 'stand', row: 61, col: 8 },
+      { id: 'p_stand_2', side: 'stand', row: 73, col: 19 },
+      { id: 'p_arena_1', side: 'arena', row: 70, col: 6 },
+      { id: 'p_arena_2', side: 'arena', row: 82, col: 18 }
     ];
     const colColorHistory = { stand: Array.from({ length: cols }, () => []), arena: Array.from({ length: cols }, () => []) };
 
@@ -2369,11 +2372,11 @@
       return chosen;
     };
 
-    const bonusCols = [4, 10, 15, 20, 26];
-    const bonusRowMap = { 4: 24, 10: 36, 15: 24, 20: 48, 26: 36 };
+    const bonusCols = [4, 9, 13, 18, 22];
+    const bonusRowMap = { 4: 25, 9: 37, 13: 25, 18: 49, 22: 37 };
 
-    const arenaNinchiCols = [6, 15, 24];
-    const arenaNinchiRowMap = { 6: 44, 15: 56, 24: 68 };
+    const arenaNinchiCols = [5, 13, 21];
+    const arenaNinchiRowMap = { 5: 46, 13: 58, 21: 70 };
     const spawnRow = (side, yPct, is2F, rowIdx) => {
       let prevMine = false, prevUchiwaId = null;
       const staggerOffset = (rowIdx % 2 === 1) ? colStep * 0.5 : 0;
@@ -2421,7 +2424,7 @@
       }
     };
 
-    for (let rIdx = 0; rIdx < standRows.length; rIdx++) spawnRow('stand', standRows[rIdx], standRows[rIdx] <= 48, rIdx);
+    for (let rIdx = 0; rIdx < standRows.length; rIdx++) spawnRow('stand', standRows[rIdx], standRows[rIdx] <= 49, rIdx);
     for (let rIdx = 0; rIdx < arenaRows.length; rIdx++) spawnRow('arena', arenaRows[rIdx], false, rIdx);
 
     pairConfigs.forEach((pc, idx) => {
@@ -2502,8 +2505,8 @@
       }
       const sx = Math.round(w * (0.5 + rel));
       const sy = Math.round(h * (f.yPct / 100));
-      const depthRatio = Math.max(0, Math.min(1, (f.yPct - 24) / 65));
-      const scale = f.side === 'stand' ? (0.90 + depthRatio * 0.36) : (0.88 + depthRatio * 0.40);
+      const depthRatio = Math.max(0, Math.min(1, (f.yPct - 25) / 67));
+      const scale = f.side === 'stand' ? (0.76 + depthRatio * 0.34) : (0.74 + depthRatio * 0.38);
       const key = `${f.side}_${Math.round(f.yPct)}`;
       if (!byRow.has(key)) byRow.set(key, []);
       byRow.get(key).push({ f, sx, sy, scale, rel });
@@ -2732,7 +2735,7 @@
     if (opp === 'arena') badgeArena.style.display = 'block'; else badgeStand.style.display = 'block';
     const fanObj = createFanNode({
       side: opp, worldT: Math.min(0.95, state.progress + 0.04),
-      yPct: opp === 'stand' ? 48 : 56, is2F: opp === 'stand',
+      yPct: opp === 'stand' ? 49 : 58, is2F: opp === 'stand',
       u: { id:'call', label: uchiwaLabel }, isWrong: false, penColor: selectedColor, type: 'call'
     });
     state.activeCallFan = fanObj;
